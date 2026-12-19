@@ -1,0 +1,50 @@
+name: regulated-sovereign-policy-v1
+framework_refs: [ISO-42001, EU-AI-ACT, NIST-AI-RMF, SOC2-TYPE2]
+
+network:
+  allow_outbound: false
+  require_signed_catalog: true
+
+licensing:
+  spdx:
+    allow: [Apache-2.0, MIT, BSD-3-Clause]
+    waiver_required: [Llama-3.3-Community, Llama-3.1-Community]
+    deny: [CC-BY-NC-4.0, Proprietary-NonCommercial]
+
+provenance:
+  # Explicitly list allowed origins; Qwen/DeepSeek/BAAI are CN-origin.
+  regions: { allow: [US, EU, UK, CH, JP, CN] }
+  require_pinned_sha256: true
+  require_model_sbom: true
+
+quantization:
+  weight_formats:
+    allow: [bf16, fp8]
+    waiver_required: [awq_int4, gptq_int4, nvfp4]
+    deny: [gguf_q2_k, int2]
+  require_eval_gate_below_fp8: true
+  kv_dtypes: { allow: [bf16, fp8] }
+
+isolation:
+  enforce_zone_boundaries: true
+  allow_cross_tenant_prefix_cache: false
+  require_dedicated_mig_or_node: true
+
+deployment:
+  engines: { allow: [vllm, sglang, trtllm] }
+  require_ha_tier_min: n_plus_1
+
+opa_rules:
+  - id: gov-max-moe-uncalibrated
+    description: "Require empirical calibration for MoE models >200B total params in restricted zones"
+    rego: |
+      package inform.policy
+      import rego.v1
+
+      deny contains msg if {
+        input.model.architecture == "moe"
+        input.model.total_params_b > 200
+        input.plan.calibration_status == "uncalibrated"
+        input.workload.isolation_zone == "restricted-tier"
+        msg := sprintf("MoE model %s (>200B) requires empirical calibration in restricted-tier", [input.model.id])
+      }

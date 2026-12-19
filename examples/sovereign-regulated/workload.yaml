@@ -1,0 +1,98 @@
+name: regulated-inference-workloads
+
+defaults:
+  deployment_sharing: dedicated
+  selection_policy: per_model_compare
+  resilience:
+    availability_tier: n_plus_1
+    failure_domain_scope: zone
+    target_headroom_pct: 20
+    max_cold_start_s: 90
+    kv_sizing_quantile: p95
+
+profiles:
+  - id: analyst-copilot
+    class: interactive
+    zone: restricted-tier
+    selection_policy: lowest_cost
+    baseline_refs: [sovereign-managed-api-70b, frontier-proprietary-api]
+    traffic: { rps: 6.0, peak: 1.5 }
+    tokens: { input_p50: 4096, input_p95: 16384, output_p50: 512, output_p95: 1536, max_context_len: 32768 }
+    caching: { prefix_hit: 0.35, intra_tenant: 1.0 }
+    slo: { ttft_p95_ms: 800, itl_p95_ms: 35 }
+    capabilities_required: [tool_calling, structured_json]
+    models:
+      - meta-llama/Llama-3.3-70B-Instruct
+      - Qwen/Qwen2.5-72B-Instruct
+      - deepseek-ai/DeepSeek-V3
+
+  - id: policy-agent-swarm
+    class: agentic
+    zone: restricted-tier
+    baseline_refs: [sovereign-managed-api-70b, frontier-proprietary-api]
+    traffic: { session_arrival_rate_rps: 0.5, turns_per_session: 8, peak: 2.0 }
+    tokens: { input_p50: 12000, input_p95: 48000, output_p50: 600, output_p95: 2048, max_context_len: 65536 }
+    caching: { prefix_hit: 0.72, intra_tenant: 1.0 }
+    slo: { ttft_p95_ms: 1500, itl_p95_ms: 40 }
+    capabilities_required: [tool_calling]
+    models:
+      - Qwen/Qwen2.5-72B-Instruct
+      - deepseek-ai/DeepSeek-V3
+
+  - id: overnight-doc-batch
+    class: batch
+    zone: shared-enterprise
+    baseline_refs: [sovereign-managed-api-70b]
+    resilience: { target_headroom_pct: 10, max_cold_start_s: 300 }
+    traffic: { total_requests_per_window: 80000, completion_window_hours: 4.0 }
+    tokens: { input_p50: 2500, input_p95: 8000, output_p50: 400, output_p95: 1024, max_context_len: 16384 }
+    caching: { prefix_hit: 0.60, intra_tenant: 0.85 }
+    slo: { ttft_p95_ms: 15000, itl_p95_ms: 120 }
+    capabilities_required: [structured_json]
+    models:
+      - Qwen/Qwen2.5-32B-Instruct
+      - meta-llama/Llama-3.1-8B-Instruct
+
+chains:
+  - id: enterprise-rag-pipeline
+    zone: shared-enterprise
+    entry_arrival_rate_rps: 2.0
+    end_to_end_slo_ms: 2500
+    stages:
+      - id: query-parser
+        type: cpu_logic
+        depends_on: []
+        fanout_multiplier: 1.0
+        cpu_cores_per_replica: 2
+        ram_gb_per_replica: 4.0
+        estimated_latency_p95_ms: 15
+        replica_rps_capacity: 120
+        rpc_overhead_ms: 2
+
+      - id: query-embedder
+        type: model_embedding
+        depends_on: [query-parser]
+        fanout_multiplier: 1.0
+        models: [BAAI/bge-large-en-v1.5]
+        tokens_per_call: 256
+        slo: { budget_p95_ms: 80 }
+        rpc_overhead_ms: 4
+
+      - id: chunk-reranker
+        type: model_reranker
+        depends_on: [query-embedder]
+        fanout_multiplier: 20.0
+        models: [BAAI/bge-reranker-v2-m3]
+        tokens_per_call: 512
+        slo: { budget_p95_ms: 180 }
+        rpc_overhead_ms: 6
+
+      - id: answer-generator
+        type: model_llm
+        depends_on: [chunk-reranker]
+        fanout_multiplier: 1.0
+        models: [Qwen/Qwen2.5-32B-Instruct]
+        tokens: { input_p50: 4096, input_p95: 6144, output_p50: 384, output_p95: 512, max_context_len: 16384 }
+        caching: { prefix_hit: 0.25, intra_tenant: 0.85 }
+        slo: { budget_p95_ms: 1900 }
+        rpc_overhead_ms: 5

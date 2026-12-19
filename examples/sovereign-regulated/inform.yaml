@@ -1,0 +1,17 @@
+name: sovereign-regulated-2026
+
+fleet: ./fleet.yaml
+workload: ./workload.yaml
+policy: ./policy.yaml
+waivers: ./waivers.yaml
+economics: ./economics.yaml
+
+catalog:
+  id: inform-official-2026-12
+  allow_network_sync: false
+  models_overlay: ./catalog-overlay.json
+
+output:
+  lockfile: ./plan.lock.json
+  emit_dir: ./out
+  exporters: [adr, sglang-helm, day0-eval]

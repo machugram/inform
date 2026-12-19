@@ -1,0 +1,509 @@
+{
+  "schema_version": "inform.io/v1alpha1/lock",
+  "tool_version": "0.1.0",
+  "solver_version": "analytical-v1.2",
+  "generated_at": "2026-12-19T18:32:15Z",
+  "deterministic_digest_sha256": "a6bfcd5461e010c273f6fa7389a3b3ed0a6d5a982d22b5a14b91d5fadaa23734",
+  "inputs": {
+    "fleet": {
+      "name": "sovereign-regulated-prod",
+      "sha256": "1ce59924bb7a85ccedc4f98531a8c8da20615b4a16e5dbe6320daf007bfb7e4b"
+    },
+    "workload": {
+      "name": "regulated-inference-workloads",
+      "sha256": "ae92288bd53c85a0ce74a52ca5040d91f7c6f8659630970fa28517179748e31e"
+    },
+    "policy": {
+      "name": "regulated-sovereign-policy-v1",
+      "sha256": "cc6db243cfb2073f87498caec896ed3481248b07a3cb260e53f63c46896c0a7b"
+    },
+    "economics": {
+      "name": "sovereign-tco-2026",
+      "sha256": "aa32e5118e94ce0eee35efb224101cda12c6cffb4b661c2432f9b898f568eeaa"
+    },
+    "catalog": {
+      "id": "inform-official-2026-12",
+      "sha256": "849b208a58b8901447a8b425ec923e33c68fb0bec8d4214e218fcbc3c9457727"
+    }
+  },
+  "policy_evaluation": {
+    "selected_plan_status": "PASS",
+    "selected_waiver_count": 0,
+    "candidate_audit": {
+      "blocked": [
+        {
+          "workload_id": "analyst-copilot",
+          "model_id": "meta-llama/Llama-3.3-70B-Instruct",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "deployment.engines.deny",
+              "framework": "ISO-42001",
+              "message": "Serving engine llamacpp is not in deployment.engines.allow"
+            }
+          ]
+        },
+        {
+          "workload_id": "analyst-copilot",
+          "model_id": "Qwen/Qwen2.5-72B-Instruct",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "deployment.engines.deny",
+              "framework": "ISO-42001",
+              "message": "Serving engine llamacpp is not in deployment.engines.allow"
+            }
+          ]
+        },
+        {
+          "workload_id": "analyst-copilot",
+          "model_id": "deepseek-ai/DeepSeek-V3",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "gov-max-moe-uncalibrated",
+              "framework": "ISO-42001",
+              "message": "MoE model deepseek-ai/DeepSeek-V3 (\u003e200B) requires empirical calibration in restricted-tier"
+            }
+          ]
+        },
+        {
+          "workload_id": "policy-agent-swarm",
+          "model_id": "Qwen/Qwen2.5-72B-Instruct",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "deployment.engines.deny",
+              "framework": "ISO-42001",
+              "message": "Serving engine llamacpp is not in deployment.engines.allow"
+            }
+          ]
+        },
+        {
+          "workload_id": "policy-agent-swarm",
+          "model_id": "deepseek-ai/DeepSeek-V3",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "gov-max-moe-uncalibrated",
+              "framework": "ISO-42001",
+              "message": "MoE model deepseek-ai/DeepSeek-V3 (\u003e200B) requires empirical calibration in restricted-tier"
+            }
+          ]
+        },
+        {
+          "workload_id": "overnight-doc-batch",
+          "model_id": "Qwen/Qwen2.5-32B-Instruct",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "deployment.engines.deny",
+              "framework": "ISO-42001",
+              "message": "Serving engine llamacpp is not in deployment.engines.allow"
+            }
+          ]
+        },
+        {
+          "workload_id": "overnight-doc-batch",
+          "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+          "status": "FAIL",
+          "reasons": [
+            {
+              "rule_id": "deployment.engines.deny",
+              "framework": "ISO-42001",
+              "message": "Serving engine llamacpp is not in deployment.engines.allow"
+            }
+          ]
+        }
+      ],
+      "waiver_required": [
+        {
+          "workload_id": "analyst-copilot",
+          "model_id": "meta-llama/Llama-3.3-70B-Instruct",
+          "status": "WAIVER_REQUIRED",
+          "reasons": [
+            {
+              "rule_id": "quantization.weight_formats.waiver_required",
+              "framework": "ISO-42001",
+              "message": "Weight format awq_int4 requires accuracy eval gate \u0026 waiver"
+            }
+          ]
+        },
+        {
+          "workload_id": "analyst-copilot",
+          "model_id": "Qwen/Qwen2.5-72B-Instruct",
+          "status": "WAIVER_REQUIRED",
+          "reasons": [
+            {
+              "rule_id": "quantization.weight_formats.waiver_required",
+              "framework": "ISO-42001",
+              "message": "Weight format awq_int4 requires accuracy eval gate \u0026 waiver"
+            }
+          ]
+        },
+        {
+          "workload_id": "policy-agent-swarm",
+          "model_id": "Qwen/Qwen2.5-72B-Instruct",
+          "status": "WAIVER_REQUIRED",
+          "reasons": [
+            {
+              "rule_id": "quantization.weight_formats.waiver_required",
+              "framework": "ISO-42001",
+              "message": "Weight format awq_int4 requires accuracy eval gate \u0026 waiver"
+            }
+          ]
+        },
+        {
+          "workload_id": "overnight-doc-batch",
+          "model_id": "Qwen/Qwen2.5-32B-Instruct",
+          "status": "WAIVER_REQUIRED",
+          "reasons": [
+            {
+              "rule_id": "quantization.weight_formats.waiver_required",
+              "framework": "ISO-42001",
+              "message": "Weight format awq_int4 requires accuracy eval gate \u0026 waiver"
+            }
+          ]
+        },
+        {
+          "workload_id": "overnight-doc-batch",
+          "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+          "status": "WAIVER_REQUIRED",
+          "reasons": [
+            {
+              "rule_id": "licensing.spdx.waiver_required",
+              "framework": "EU-AI-ACT",
+              "message": "SPDX Llama-3.1-Community requires legal sign-off"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "fleet_allocation_summary": {
+    "fits_in_fleet": true,
+    "pools": [
+      {
+        "pool_id": "pool-h200-restricted",
+        "isolation_zone": "restricted-tier",
+        "nodes_total": 6,
+        "nodes_allocated": 5,
+        "nodes_free": 1,
+        "gpus_allocated": 40,
+        "gpus_stranded": 0,
+        "assigned_workloads": [
+          "policy-agent-swarm",
+          "analyst-copilot"
+        ]
+      },
+      {
+        "pool_id": "pool-l40s-shared",
+        "isolation_zone": "shared-enterprise",
+        "nodes_total": 6,
+        "nodes_allocated": 5,
+        "nodes_free": 1,
+        "gpus_allocated": 20,
+        "gpus_stranded": 0,
+        "assigned_workloads": [
+          "overnight-doc-batch",
+          "enterprise-rag-pipeline"
+        ]
+      },
+      {
+        "pool_id": "pool-cpu-orchestration",
+        "isolation_zone": "shared-enterprise",
+        "nodes_total": 8,
+        "nodes_allocated": 1,
+        "nodes_free": 7,
+        "gpus_allocated": 0,
+        "gpus_stranded": 0,
+        "assigned_workloads": [
+          "enterprise-rag-pipeline"
+        ]
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "workload_id": "policy-agent-swarm",
+      "max_context_len": 65536,
+      "selected_model": {
+        "id": "Qwen/Qwen2.5-72B-Instruct",
+        "license_spdx": "Apache-2.0",
+        "weights_sha256": "example-fixture-pin-qwen2.5-72b-instruct",
+        "quantization": "fp8",
+        "kv_cache_dtype": "fp8"
+      },
+      "placement": {
+        "pool_id": "pool-h200-restricted",
+        "isolation_zone": "restricted-tier",
+        "engine": "sglang",
+        "execution_mode": "colocated",
+        "parallelism": {
+          "tp": 4,
+          "pp": 1,
+          "ep": 1,
+          "dp": 1
+        },
+        "gpus_per_replica": 4,
+        "gpu_offload_ratio": 1,
+        "replicas_active": 3,
+        "replicas_ha_total": 6,
+        "nodes_allocated": 3,
+        "total_gpus_allocated": 24,
+        "stranded_gpus_in_pool": 0
+      },
+      "memory_per_gpu_gb": {
+        "usable_vram": 126.9,
+        "weights": 18.54,
+        "activations": 1.81,
+        "runtime_overhead": 3.5,
+        "kv_cache_pool": 103.05,
+        "max_concurrent_seqs_p95": 153,
+        "target_batch_size": 71
+      },
+      "performance_estimate": {
+        "calibration_status": "uncalibrated",
+        "confidence_band_pct": 18,
+        "ttft_p50_ms": 152.7,
+        "ttft_p95_ms": 767.5,
+        "itl_p95_ms": 26.8,
+        "replica_decode_tok_s": 2652,
+        "fleet_active_decode_tok_s": 7957,
+        "cold_start_s": 17.1
+      },
+      "intervals_90pct": {
+        "decode_tok_s": [
+          2174.9,
+          3129.7
+        ],
+        "peak_mem_gb": [
+          65.67,
+          78.66
+        ]
+      },
+      "economics_usd": {
+        "monthly_node_cost": 14443.63,
+        "monthly_total_fleet_cost": 43330.88,
+        "effective_cost_per_1m_tokens_by_util": {
+          "0.15": 0.66,
+          "0.30": 0.33,
+          "0.50": 0.2,
+          "0.75": 0.13
+        },
+        "breakeven_utilization_by_baseline": {
+          "frontier-proprietary-api": 0.05,
+          "sovereign-managed-api-70b": 0.24
+        }
+      },
+      "warnings": [
+        "PREFIX_ROUTING_REQUIRED"
+      ]
+    },
+    {
+      "workload_id": "overnight-doc-batch",
+      "max_context_len": 16384,
+      "selected_model": {
+        "id": "Qwen/Qwen2.5-32B-Instruct",
+        "license_spdx": "Apache-2.0",
+        "weights_sha256": "example-fixture-pin-qwen2.5-32b-instruct",
+        "quantization": "fp8",
+        "kv_cache_dtype": "fp8"
+      },
+      "placement": {
+        "pool_id": "pool-l40s-shared",
+        "isolation_zone": "shared-enterprise",
+        "engine": "sglang",
+        "execution_mode": "colocated",
+        "parallelism": {
+          "tp": 2,
+          "pp": 1,
+          "ep": 1,
+          "dp": 1
+        },
+        "gpus_per_replica": 2,
+        "gpu_offload_ratio": 1,
+        "replicas_active": 2,
+        "replicas_ha_total": 4,
+        "nodes_allocated": 2,
+        "total_gpus_allocated": 8,
+        "stranded_gpus_in_pool": 0
+      },
+      "memory_per_gpu_gb": {
+        "usable_vram": 43.2,
+        "weights": 16.58,
+        "activations": 1.93,
+        "runtime_overhead": 3.5,
+        "kv_cache_pool": 21.19,
+        "max_concurrent_seqs_p95": 62,
+        "target_batch_size": 62
+      },
+      "performance_estimate": {
+        "calibration_status": "uncalibrated",
+        "confidence_band_pct": 18,
+        "ttft_p50_ms": 171.2,
+        "ttft_p95_ms": 546.1,
+        "itl_p95_ms": 80.6,
+        "replica_decode_tok_s": 769,
+        "fleet_active_decode_tok_s": 1539,
+        "cold_start_s": 18.7
+      },
+      "intervals_90pct": {
+        "decode_tok_s": [
+          630.8,
+          907.7
+        ],
+        "peak_mem_gb": [
+          39.29,
+          47.06
+        ]
+      },
+      "economics_usd": {
+        "monthly_node_cost": 3557.55,
+        "monthly_total_fleet_cost": 7115.1,
+        "effective_cost_per_1m_tokens_by_util": {
+          "0.15": 1.63,
+          "0.30": 0.81,
+          "0.50": 0.49,
+          "0.75": 0.33
+        },
+        "breakeven_utilization_by_baseline": {
+          "sovereign-managed-api-70b": 0.37
+        }
+      },
+      "warnings": [
+        "TOPOLOGY_CLIFF",
+        "PREFIX_ROUTING_REQUIRED"
+      ]
+    },
+    {
+      "workload_id": "analyst-copilot",
+      "max_context_len": 32768,
+      "selected_model": {
+        "id": "Qwen/Qwen2.5-72B-Instruct",
+        "license_spdx": "Apache-2.0",
+        "weights_sha256": "example-fixture-pin-qwen2.5-72b-instruct",
+        "quantization": "fp8",
+        "kv_cache_dtype": "fp8"
+      },
+      "placement": {
+        "pool_id": "pool-h200-restricted",
+        "isolation_zone": "restricted-tier",
+        "engine": "sglang",
+        "execution_mode": "colocated",
+        "parallelism": {
+          "tp": 8,
+          "pp": 1,
+          "ep": 1,
+          "dp": 1
+        },
+        "gpus_per_replica": 8,
+        "gpu_offload_ratio": 1,
+        "replicas_active": 1,
+        "replicas_ha_total": 2,
+        "nodes_allocated": 2,
+        "total_gpus_allocated": 16,
+        "stranded_gpus_in_pool": 0
+      },
+      "memory_per_gpu_gb": {
+        "usable_vram": 126.9,
+        "weights": 9.27,
+        "activations": 1.71,
+        "runtime_overhead": 3.5,
+        "kv_cache_pool": 112.42,
+        "max_concurrent_seqs_p95": 432,
+        "target_batch_size": 261
+      },
+      "performance_estimate": {
+        "calibration_status": "uncalibrated",
+        "confidence_band_pct": 18,
+        "ttft_p50_ms": 90.7,
+        "ttft_p95_ms": 341.4,
+        "itl_p95_ms": 35,
+        "replica_decode_tok_s": 7466,
+        "fleet_active_decode_tok_s": 7466,
+        "cold_start_s": 17.1
+      },
+      "intervals_90pct": {
+        "decode_tok_s": [
+          6122.5,
+          8810.5
+        ],
+        "peak_mem_gb": [
+          74.94,
+          89.76
+        ]
+      },
+      "economics_usd": {
+        "monthly_node_cost": 14443.63,
+        "monthly_total_fleet_cost": 28887.25,
+        "effective_cost_per_1m_tokens_by_util": {
+          "0.15": 1.1,
+          "0.30": 0.55,
+          "0.50": 0.33,
+          "0.75": 0.22
+        },
+        "breakeven_utilization_by_baseline": {
+          "frontier-proprietary-api": 0.05,
+          "sovereign-managed-api-70b": 0.24
+        }
+      }
+    }
+  ],
+  "chain_recommendations": [
+    {
+      "chain_id": "enterprise-rag-pipeline",
+      "isolation_zone": "shared-enterprise",
+      "critical_path_p95_ms": 1016.4,
+      "end_to_end_slo_ms": 2500,
+      "fits_slo": true,
+      "stages": [
+        {
+          "stage_id": "query-parser",
+          "type": "cpu_logic",
+          "pool_id": "pool-cpu-orchestration",
+          "arrival_rps": 2,
+          "replicas_total": 2,
+          "nodes_allocated": 1,
+          "stage_p95_ms": 17
+        },
+        {
+          "stage_id": "query-embedder",
+          "type": "model_embedding",
+          "pool_id": "pool-l40s-shared",
+          "selected_model": "BAAI/bge-large-en-v1.5",
+          "engine": "sglang",
+          "quantization": "bf16",
+          "arrival_rps": 2,
+          "replicas_total": 2,
+          "nodes_allocated": 1,
+          "stage_p95_ms": 84
+        },
+        {
+          "stage_id": "chunk-reranker",
+          "type": "model_reranker",
+          "pool_id": "pool-l40s-shared",
+          "selected_model": "BAAI/bge-reranker-v2-m3",
+          "engine": "sglang",
+          "quantization": "bf16",
+          "arrival_rps": 40,
+          "replicas_total": 2,
+          "nodes_allocated": 1,
+          "stage_p95_ms": 186
+        },
+        {
+          "stage_id": "answer-generator",
+          "type": "model_llm",
+          "pool_id": "pool-l40s-shared",
+          "selected_model": "Qwen/Qwen2.5-32B-Instruct",
+          "engine": "sglang",
+          "quantization": "fp8",
+          "arrival_rps": 2,
+          "replicas_total": 4,
+          "nodes_allocated": 2,
+          "stage_p95_ms": 729.4
+        }
+      ]
+    }
+  ]
+}

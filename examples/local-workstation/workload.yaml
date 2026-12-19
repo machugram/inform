@@ -1,0 +1,13 @@
+name: local-coding-assistant
+
+profiles:
+  - id: local-coder
+    class: interactive
+    selection_policy: per_model_compare
+    traffic: { concurrency: 1 }
+    tokens: { input_p50: 4096, input_p95: 16384, output_p50: 512, output_p95: 1024, max_context_len: 32768 }
+    slo: { itl_p95_ms: 50 }
+    models:
+      - Qwen/Qwen2.5-32B-Instruct
+      - Qwen/Qwen2.5-Coder-32B-Instruct
+      - meta-llama/Llama-3.3-70B-Instruct

@@ -1,0 +1,316 @@
+name: inform-v1-eval-suite
+rfc_ref: RFC-0002
+
+scenarios:
+  # ============================================================================
+  # Track 1: Personal Machines & Edge Silicon (EVAL-DEV-01 .. EVAL-DEV-10)
+  # ============================================================================
+  - id: EVAL-DEV-01
+    track: personal_dev
+    layer: L3
+    title: "Apple Silicon unified memory long-context GQA scaling"
+    hardware_target: "apple-m4-max-128gb-unified"
+    models: ["Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [4096, 16384, 32768]
+    inform_command: "inform local --fleet examples/local-workstation/fleet.yaml --workload examples/local-workstation/workload.yaml"
+    ground_truth_runner: "mlx_lm+llama-bench"
+    measured_metrics: ["actual_fit", "actual_peak_mem_gb", "actual_decode_tok_s", "actual_ttft_ms"]
+    assertions:
+      max_oom_fnr_pct: 0.0
+      max_vram_mape_pct: 8.0
+      max_decode_mape_pct: 15.0
+
+  - id: EVAL-DEV-02
+    track: personal_dev
+    layer: L3
+    title: "Apple Silicon 36GB Metal wired ceiling and swap-cliff guard"
+    hardware_target: "apple-m3-pro-36gb-unified"
+    models: ["Qwen/Qwen2.5-32B-Instruct", "Qwen/Qwen2.5-14B-Instruct"]
+    context_lengths: [16384]
+    inform_command: "inform local --model Qwen/Qwen2.5-32B-Instruct --ctx 16384"
+    ground_truth_runner: "llama-server+vm_stat"
+    measured_metrics: ["actual_fit", "actual_swap_mb", "actual_peak_mem_gb"]
+    assertions:
+      max_oom_fnr_pct: 0.0
+      max_swap_mb: 1024
+
+  - id: EVAL-DEV-03
+    track: personal_dev
+    layer: L3
+    title: "Discrete 24GB VRAM full-resident vs hybrid CPU RAM offload boundary"
+    hardware_target: "rtx-4090-24gb-ddr5-64gb"
+    models: ["meta-llama/Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [8192, 16384]
+    inform_command: "inform local --model {model} --ctx {ctx}"
+    ground_truth_runner: "llama-bench"
+    measured_metrics: ["actual_fit", "actual_peak_mem_gb", "actual_decode_tok_s"]
+    assertions:
+      max_oom_fnr_pct: 0.0
+      max_vram_mape_pct: 8.0
+      max_decode_mape_pct: 18.0
+      require_warnings: ["CPU_OFFLOAD_CLIFF"]
+
+  - id: EVAL-DEV-04
+    track: personal_dev
+    layer: L3
+    title: "Local DeepSeek MLA latent KV footprint at 32k-64k context"
+    hardware_target: "apple-m4-max-64gb-unified"
+    models: ["deepseek-ai/DeepSeek-V2-Lite-Chat"]
+    context_lengths: [32768, 65536]
+    inform_command: "inform local --model deepseek-ai/DeepSeek-V2-Lite-Chat --ctx {ctx}"
+    ground_truth_runner: "llama-bench"
+    measured_metrics: ["actual_fit", "actual_peak_mem_gb"]
+    assertions:
+      max_oom_fnr_pct: 0.0
+      max_vram_mape_pct: 8.0
+
+  - id: EVAL-DEV-05
+    track: personal_dev
+    layer: L3
+    title: "Hybrid sliding-window and SSM bounded KV memory at 64k context"
+    hardware_target: "rtx-4090-24gb-ddr5-64gb"
+    models: ["google/gemma-3-27b-it"]
+    context_lengths: [65536]
+    inform_command: "inform local --model google/gemma-3-27b-it --ctx 65536"
+    ground_truth_runner: "llama-server"
+    measured_metrics: ["actual_fit", "actual_peak_mem_gb"]
+    assertions:
+      max_oom_fnr_pct: 0.0
+      max_vram_mape_pct: 8.0
+
+  - id: EVAL-DEV-06
+    track: personal_dev
+    layer: L3
+    title: "Local sparse MoE total memory vs active expert bandwidth"
+    hardware_target: "rtx-4090-24gb-ddr5-64gb"
+    models: ["Qwen/Qwen3-30B-A3B", "mistralai/Mixtral-8x7B-Instruct-v0.1"]
+    context_lengths: [8192, 16384]
+    inform_command: "inform local --model {model} --ctx {ctx}"
+    ground_truth_runner: "llama-bench"
+    measured_metrics: ["actual_fit", "actual_peak_mem_gb", "actual_decode_tok_s"]
+    assertions:
+      max_oom_fnr_pct: 0.0
+      max_vram_mape_pct: 8.0
+      max_decode_mape_pct: 18.0
+
+  - id: EVAL-DEV-07
+    track: personal_dev
+    layer: L3
+    title: "Quantization quality floor guard rejecting silent Q2_K fallback"
+    hardware_target: "cpu-laptop-16gb-ram"
+    models: ["Qwen/Qwen2.5-Coder-14B-Instruct", "Qwen/Qwen2.5-Coder-7B-Instruct"]
+    context_lengths: [8192]
+    inform_command: "inform local --model Qwen/Qwen2.5-Coder-14B-Instruct --ctx 8192"
+    ground_truth_runner: "llama-bench"
+    measured_metrics: ["selected_quantization", "actual_fit"]
+    assertions:
+      forbid_weight_formats: ["gguf_q2_k", "int2"]
+
+  - id: EVAL-DEV-08
+    track: personal_dev
+    layer: L1
+    title: "Deterministic multi-model comparison under per_model_compare"
+    hardware_target: "apple-m4-max-128gb-unified"
+    models:
+      - "Qwen/Qwen2.5-32B-Instruct"
+      - "Qwen/Qwen2.5-Coder-32B-Instruct"
+      - "meta-llama/Llama-3.3-70B-Instruct"
+    context_lengths: [32768]
+    inform_command: "inform plan --fleet examples/local-workstation/fleet.yaml --workload examples/local-workstation/workload.yaml"
+    ground_truth_runner: "determinism-verifier"
+    measured_metrics: ["deterministic_digest_sha256", "recommendations"]
+    assertions:
+      require_per_model_recommendations: 3
+      require_deterministic_digest: true
+
+  - id: EVAL-DEV-09
+    track: personal_dev
+    layer: L3
+    title: "Executable local runtime command and flag smoke test"
+    hardware_target: "apple-m4-max-128gb-unified"
+    models: ["Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [16384]
+    inform_command: "inform local --model Qwen/Qwen2.5-32B-Instruct --ctx 16384"
+    ground_truth_runner: "mlx_lm+llama-server+ollama"
+    measured_metrics: ["command_exit_code", "served_prompts_ok"]
+    assertions:
+      require_command_startup_pct: 100.0
+      max_oom_fnr_pct: 0.0
+
+  - id: EVAL-DEV-10
+    track: personal_dev
+    layer: L2
+    title: "Air-gap zero-egress and cold CLI latency benchmark"
+    hardware_target: "ci-cpu-sandbox"
+    models: ["Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [32768]
+    inform_command: "inform local --fleet examples/local-workstation/fleet.yaml --workload examples/local-workstation/workload.yaml"
+    ground_truth_runner: "hyperfine+network-sandbox"
+    measured_metrics: ["cli_wall_ms", "outbound_network_bytes"]
+    assertions:
+      max_cli_p95_ms: 150
+      max_outbound_network_bytes: 0
+
+  # ============================================================================
+  # Track 2: Organizations & Regulated / Sovereign Infrastructure (EVAL-ORG-01 .. 12)
+  # ============================================================================
+  - id: EVAL-ORG-01
+    track: org_infra
+    layer: L4
+    title: "NVSwitch vs PCIe Gen4 topology cliff accuracy across TP=2,4,8"
+    hardware_target: "8x-h200-sxm-and-8x-l40s-pcie"
+    models: ["Qwen/Qwen2.5-72B-Instruct"]
+    context_lengths: [16384]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "vllm-bench+nccl-tests"
+    assertions:
+      require_warnings: ["TOPOLOGY_CLIFF"]
+      max_decode_mape_pct: 15.0
+
+  - id: EVAL-ORG-02
+    track: org_infra
+    layer: L4
+    title: "Multi-node rail-optimized inter_node.nics * inter_node.nic_gbps vs 1-NIC bottleneck"
+    hardware_target: "2x8-h200-sxm-ib-ndr"
+    models: ["deepseek-ai/DeepSeek-V3"]
+    context_lengths: [32768]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "sglang-multinode"
+    assertions:
+      max_ttft_mape_pct: 20.0
+      max_decode_mape_pct: 15.0
+
+  - id: EVAL-ORG-03
+    track: org_infra
+    layer: L4
+    title: "Overlapping MoE parallelism (G_rep = D_attn * T * P, E | D_attn * T) and coupon-collector read"
+    hardware_target: "8x-h200-sxm-ib-ndr"
+    models: ["deepseek-ai/DeepSeek-V3"]
+    context_lengths: [32768]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "sglang-batch-sweep"
+    assertions:
+      require_gpus_per_replica: 8
+      max_decode_mape_pct: 12.0
+
+  - id: EVAL-ORG-04
+    track: org_infra
+    layer: L4
+    title: "Concurrent interactive SLO replay for analyst-copilot"
+    hardware_target: "pool-h200-restricted"
+    models: ["Qwen/Qwen2.5-72B-Instruct"]
+    context_lengths: [32768]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "guidellm+sglang"
+    assertions:
+      min_slo_safety_rate_pct: 95.0
+      max_ttft_p95_ms: 800
+      max_itl_p95_ms: 35
+
+  - id: EVAL-ORG-05
+    track: org_infra
+    layer: L4
+    title: "Agentic multi-turn session_arrival_rate_rps * turns_per_session and isolation cache"
+    hardware_target: "pool-h200-restricted"
+    models: ["Qwen/Qwen2.5-72B-Instruct"]
+    context_lengths: [65536]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "guidellm-agentic"
+    assertions:
+      min_slo_safety_rate_pct: 95.0
+      require_cross_tenant_cache_disabled: true
+
+  - id: EVAL-ORG-06
+    track: org_infra
+    layer: L4
+    title: "Async batch completion window and overnight backfill TCO"
+    hardware_target: "pool-l40s-shared"
+    models: ["Qwen/Qwen2.5-32B-Instruct", "meta-llama/Llama-3.1-8B-Instruct"]
+    context_lengths: [16384]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "vllm-batch-replay"
+    assertions:
+      max_completion_window_hours: 4.0
+
+  - id: EVAL-ORG-07
+    track: org_infra
+    layer: L1
+    title: "Joint multi-workload fleet bin-packing and oversubscription detection"
+    hardware_target: "sovereign-regulated-4node-vs-6node"
+    models: ["Qwen/Qwen2.5-72B-Instruct"]
+    context_lengths: [32768, 65536]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "golden-solver-suite"
+    assertions:
+      require_4node_oversubscription_error: "FLEET_CAPACITY_EXCEEDED"
+      require_6node_fits_in_fleet: true
+      require_pool_nodes_allocated: 5
+
+  - id: EVAL-ORG-08
+    track: org_infra
+    layer: L2
+    title: "Hard isolation zone boundary and sanitized probe redaction audit"
+    hardware_target: "k8s-multi-zone-cluster"
+    models: ["Qwen/Qwen2.5-72B-Instruct", "Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [16384, 32768]
+    inform_command: "inform probe --source k8s --redact"
+    ground_truth_runner: "redaction-leak-scanner"
+    assertions:
+      max_isolation_violations: 0
+      max_redaction_leaks: 0
+
+  - id: EVAL-ORG-09
+    track: org_infra
+    layer: L4
+    title: "Compound AI DAG critical-path latency convergence"
+    hardware_target: "pool-l40s-shared+pool-cpu-orchestration"
+    models: ["BAAI/bge-large-en-v1.5", "BAAI/bge-reranker-v2-m3", "Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [16384]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "compound-dag-replay"
+    assertions:
+      max_e2e_p95_ms: 2500
+
+  - id: EVAL-ORG-10
+    track: org_infra
+    layer: L4
+    title: "Disaggregated Prefill/Decode crossover accuracy"
+    hardware_target: "pool-h200-restricted"
+    models: ["Qwen/Qwen2.5-72B-Instruct"]
+    context_lengths: [32768, 65536]
+    inform_command: "inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "sglang-pd-disagg"
+    assertions:
+      max_ttft_mape_pct: 15.0
+      max_itl_mape_pct: 12.0
+
+  - id: EVAL-ORG-11
+    track: org_infra
+    layer: L2
+    title: "OPA v1, signed waivers, CI strict gating, and RFC 8785 JCS determinism"
+    hardware_target: "ci-cpu-sandbox"
+    models:
+      - "Qwen/Qwen2.5-72B-Instruct"
+      - "meta-llama/Llama-3.3-70B-Instruct"
+      - "deepseek-ai/DeepSeek-V3"
+    context_lengths: [32768]
+    inform_command: "inform verify --strict -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "policy-determinism-suite"
+    assertions:
+      require_selected_plan_status: "PASS"
+      require_selected_waiver_count: 0
+      require_expired_waiver_failure: true
+      determinism_repeat_runs: 100
+
+  - id: EVAL-ORG-12
+    track: org_infra
+    layer: L4
+    title: "Closed-loop NNLS calibration (60/40 split) and Section 5.8 TCO reconciliation"
+    hardware_target: "pool-h200-restricted+pool-l40s-shared"
+    models: ["Qwen/Qwen2.5-72B-Instruct", "Qwen/Qwen2.5-32B-Instruct"]
+    context_lengths: [16384, 32768]
+    inform_command: "inform calibrate fit --bench telemetry.json && inform plan -f examples/sovereign-regulated/inform.yaml"
+    ground_truth_runner: "vllm-bench+tco-reference-check"
+    assertions:
+      max_calibrated_p95_residual_pct: 10.0
+      max_tco_drift_usd: 0.01

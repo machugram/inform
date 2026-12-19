@@ -1,0 +1,40 @@
+name: sovereign-regulated-prod
+snapshot_timestamp: "2026-12-09T12:00:00Z"
+labels:
+  org: enterprise-ai-platform
+  profile: sovereign-private-inference
+
+environment: on_prem_airgapped
+jurisdiction: EU
+air_gapped: true
+redacted: true
+failure_domains:
+  topology_key: topology.kubernetes.io/zone
+
+pools:
+  - id: pool-h200-restricted
+    zone: restricted-tier
+    provider: on_prem
+    nodes_by_domain: { dc-eu-az1: 3, dc-eu-az2: 3 }
+    gpu: { chip: H200, form_factor: SXM, count: 8 }     # vendor/141GB resolved from catalog
+    cpu: { cores: 128, ram_gb: 2048, numa_nodes: 2 }
+    intra_node: { type: nvlink_nvswitch_gen4, domain_size: 8 }
+    inter_node: { type: infiniband_ndr, nics: 8, nic_gbps: 400, rdma: true }
+    storage_gbps: 24
+
+  - id: pool-l40s-shared
+    zone: shared-enterprise
+    provider: on_prem
+    nodes_by_domain: { dc-eu-az1: 3, dc-eu-az2: 3 }
+    gpu: { chip: L40S, count: 4 }                       # vendor/PCIe/48GB resolved from catalog
+    cpu: { cores: 64, ram_gb: 512, numa_nodes: 2 }
+    intra_node: { type: pcie_gen4, domain_size: 1 }     # Explicit: TP > 1 crosses PCIe switches
+    inter_node: { type: roce_v2, nics: 1, nic_gbps: 100, rdma: true }
+    storage_gbps: 7
+
+  - id: pool-cpu-orchestration
+    zone: shared-enterprise
+    provider: on_prem
+    nodes_by_domain: { dc-eu-az1: 4, dc-eu-az2: 4 }
+    cpu: { cores: 64, ram_gb: 256, numa_nodes: 2 }
+    inter_node: { type: ethernet, nics: 1, nic_gbps: 25, rdma: false }

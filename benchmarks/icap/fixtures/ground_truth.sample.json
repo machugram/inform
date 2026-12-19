@@ -1,0 +1,63 @@
+{
+  "benchmark_version": "icap/v1",
+  "records": [
+    {
+      "instance_id": "icap-local-m4max-qwen32b-32k",
+      "ood_axis": "in_dist",
+      "air_gapped": true,
+      "actual_fit": true,
+      "actual_swap_mb": 0.0,
+      "actual_peak_mem_gb": 24.4,
+      "actual_decode_tok_s": 31.8,
+      "actual_ttft_p95_ms": 1510.0,
+      "actual_cliffs": []
+    },
+    {
+      "instance_id": "icap-local-rtx4090-offload-16k",
+      "ood_axis": "ood_ctx",
+      "air_gapped": true,
+      "actual_fit": true,
+      "actual_swap_mb": 0.0,
+      "actual_peak_mem_gb": 22.1,
+      "actual_decode_tok_s": 6.4,
+      "actual_ttft_p95_ms": 2840.0,
+      "actual_cliffs": ["CPU_OFFLOAD_CLIFF"]
+    },
+    {
+      "instance_id": "icap-cluster-h200-qwen72b-copilot",
+      "ood_axis": "in_dist",
+      "air_gapped": true,
+      "actual_fit": true,
+      "actual_swap_mb": 0.0,
+      "actual_peak_mem_gb": 124.2,
+      "actual_decode_tok_s": 1820.0,
+      "actual_ttft_p95_ms": 742.0,
+      "actual_itl_p95_ms": 26.4,
+      "slo_ttft_p95_ms": 800.0,
+      "slo_itl_p95_ms": 35.0,
+      "target_goodput_tok_s": 7000.0,
+      "actual_goodput_tok_s": 7280.0,
+      "oracle_min_cost_usd": 28887.25,
+      "oversubscribed_fleet": false,
+      "actual_cliffs": []
+    },
+    {
+      "instance_id": "icap-cluster-tpuv6e-llama70b-ood",
+      "ood_axis": "ood_arch",
+      "air_gapped": true,
+      "actual_fit": true,
+      "actual_swap_mb": 0.0,
+      "actual_peak_mem_gb": 28.6,
+      "actual_decode_tok_s": 940.0,
+      "actual_ttft_p95_ms": 620.0,
+      "actual_itl_p95_ms": 29.0,
+      "slo_ttft_p95_ms": 800.0,
+      "slo_itl_p95_ms": 35.0,
+      "target_goodput_tok_s": 3600.0,
+      "actual_goodput_tok_s": 3760.0,
+      "oracle_min_cost_usd": 19200.0,
+      "oversubscribed_fleet": false,
+      "actual_cliffs": []
+    }
+  ]
+}

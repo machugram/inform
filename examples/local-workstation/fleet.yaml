@@ -1,0 +1,9 @@
+name: macbook-pro-m4-max
+environment: local_workstation
+
+pools:
+  - id: local-host
+    nodes: 1
+    gpu: { chip: M4-Max, vram_gb: 128 }
+    cpu: { cores: 16, ram_gb: 128 }
+    storage_gbps: 7

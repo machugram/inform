@@ -1,0 +1,33 @@
+# Binaries & build outputs
+bin/
+/inform
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+out/
+
+# Local secrets & credentials (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+waivers.local.yaml
+calibration.local.json
+
+# Local-only planning docs (do not commit)
+MILESTONES.md
+ROADMAP.md
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

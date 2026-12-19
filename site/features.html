@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Features and CLI reference for inform — deterministic, air-gapped inference capacity planning from laptop to regulated multi-node clusters." />
+  <meta property="og:title" content="Features — inform" />
+  <meta property="og:description" content="Web UI, TUI, external drive runtimes with real Ready checks, downloaded model manager, any-model sizer, and cluster planning." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.com/machugram/inform" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Features — inform</title>
+  <meta name="theme-color" content="#2c2826" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("inform-theme");
+        var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) {
+          document.documentElement.classList.add("dark");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = "#eae8e6";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="topbar">
+    <a class="announce" href="https://github.com/machugram/inform/releases">
+      <span>v0.1.0 · Apache-2.0 · zero egress by default</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <header class="site-header">
+      <a class="brand" href="index.html">inform</a>
+      <nav>
+        <a href="index.html#product">Product</a>
+        <a href="features.html">Features</a>
+        <a href="index.html#compare">Compare</a>
+        <a href="index.html#install">Install</a>
+        <a href="https://github.com/machugram/inform">GitHub</a>
+      </nav>
+      <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm0-16h-1.2v2.4H12V2zm0 17.6h-1.2V22H12v-2.4zM4.2 11.4H2v1.2h2.2v-1.2zm17.8 0h-2.2v1.2H22v-1.2zM6.1 5.3 4.4 3.6l-.8.8 1.7 1.7.8-.8zm13.3 13.3-1.7-1.7-.8.8 1.7 1.7.8-.8zM6.1 18.7l-.8-.8-1.7 1.7.8.8 1.7-1.7zm12.5-12.6-.8-.8-1.7 1.7.8.8 1.7-1.7z"/>
+        </svg>
+      </button>
+    </header>
+  </div>
+
+  <main id="main">
+    <section class="hero">
+      <h1>One engine.<br />Laptop to fleet.</h1>
+      <p>Size locally with zero YAML, inspect downloaded models on disk, or lock multi-node cluster plans with governance gates and TCO.</p>
+    </section>
+
+    <section class="feature">
+      <h2>Local workstation &amp; disk management</h2>
+      <p>Built for developers who want an honest answer in seconds — without downloading weights first.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <h3>Calm web console (<code>inform ui</code>)</h3>
+          <p>Loopback-only UI with goal pills (Best fit, Coding, Reasoning, Fastest), a single hero recommendation card, simple memory bar, and progressive disclosure for advanced controls.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Real runnable commands &amp; <code>inform run</code></h3>
+          <p>Emits verified repo/tag IDs for <code>mlx</code>, <code>llama-server</code>, and <code>ollama</code>. Supports <code>--cache-dir</code> for external drives, <code>--port</code> override, and a real 1-token warmup readiness notice.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Downloaded model manager</h3>
+          <p><code>inform models list</code> and <code>inform models rm</code> scan default Hugging Face caches and external drives offline, showing exact disk size and safe two-click deletion in the UI.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Size any open-weight model</h3>
+          <p>Use the <strong>Any model</strong> tab with presets (like Amazon Ergo 1.1T or DeepSeek 671B), enter params manually, or drop any Hugging Face <code>config.json</code> client-side.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <h2>Cluster planning, governance &amp; TCO</h2>
+      <p>Same deterministic Go binary scales to regulated, air-gapped fleets when you add YAML manifests.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <h3>Architecture-exact physics</h3>
+          <p>Models dense, MoE, DeepSeek MLA, and hybrid SWA/SSM KV caches, TP/PP/EP collectives, interconnect cliffs, MIG slices, and P/D disaggregation.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Lightest-quant cliffs &amp; remediation</h3>
+          <p>Reports the closest-to-fitting quant that still failed and suggests concrete fixes (lower context or the next unified-memory tier).</p>
+        </div>
+        <div class="feat-card">
+          <h3>Honest provenance &amp; policy gates</h3>
+          <p>Unverified catalog hashes/SBOMs are left explicit, never fabricated. Supports GateList policy rules, expiring waivers, and strict CI verification (<code>verify --strict</code>).</p>
+        </div>
+        <div class="feat-card">
+          <h3>Lockfiles, drift &amp; emitters</h3>
+          <p>RFC 8785 <code>plan.lock.json</code> digests, <code>inform diff</code> for PR reviews, CapEx/lease TCO, Helm values, AIBrix manifests, and Day-0 eval specs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <h2>CLI quick reference</h2>
+      <div class="cli-list">
+        <div class="cli-row"><code>inform ui</code><span>Open the local loopback web console</span></div>
+        <div class="cli-row"><code>inform local [--ctx N] [--sort tok_s|mem]</code><span>Probe hardware and rank fitting models</span></div>
+        <div class="cli-row"><code>inform run --model ID --cache-dir PATH</code><span>Confirm, launch runtime, and wait for 1-token Ready notice</span></div>
+        <div class="cli-row"><code>inform models list|rm [--cache-dir PATH]</code><span>Inspect disk usage and delete cached models offline</span></div>
+        <div class="cli-row"><code>inform init</code><span>Scaffold <code>inform.yaml</code>, <code>fleet.yaml</code>, and <code>workload.yaml</code></span></div>
+        <div class="cli-row"><code>inform plan -f inform.yaml --emit ./out</code><span>Generate lockfile and runnable manifests</span></div>
+        <div class="cli-row"><code>inform verify --strict -f inform.yaml</code><span>CI gate for fleet deficits and policy checks</span></div>
+        <div class="cli-row"><code>inform diff old.lock.json new.lock.json</code><span>Compare cliffs, GPUs, policy, and cost deltas</span></div>
+        <div class="cli-row"><code>inform doctor</code><span>Check hardware probe, catalog, and installed runtimes</span></div>
+        <div class="cli-row"><code>inform version [--check]</code><span>Show version offline (or opt-in GitHub release check)</span></div>
+        <div class="cli-row"><code>inform catalog import-hf --id ID --config F</code><span>Import any HF-style <code>config.json</code> offline</span></div>
+        <div class="cli-row"><code>inform calibrate fit --bench telemetry.json</code><span>Fit analytical estimates to measured runs</span></div>
+      </div>
+    </section>
+
+    <section class="close">
+      <h2>Plan it. Lock it. Run it.</h2>
+      <p>Zero outbound calls by default. Estimates are labeled uncalibrated ±18% until benchmarked locally. See <a href="https://github.com/machugram/inform/blob/main/TERMS.md">TERMS.md</a> and <a href="https://github.com/machugram/inform/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <strong>inform</strong>
+        <p>Deterministic, air-gapped capacity planner for private inference.</p>
+      </div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="https://github.com/machugram/inform">GitHub</a>
+        <a href="https://github.com/machugram/inform/blob/main/TERMS.md">Terms</a>
+        <a href="https://github.com/machugram/inform/blob/main/SECURITY.md">Security</a>
+      </nav>
+      <p class="base"><span>© 2026 inform contributors</span><span>v0.1.0</span></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

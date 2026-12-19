@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>inform — what runs on your machine</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("inform-ui-theme");
+        var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <span class="mark">in</span>
+        <strong>inform</strong>
+      </div>
+      <div class="top-right">
+        <span id="hw-pill" class="hw-pill">Checking your machine…</span>
+        <button type="button" id="btn-theme" class="icon-btn" aria-label="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <nav class="main-nav" role="tablist" aria-label="Sections">
+      <button type="button" class="nav-pill active" id="btn-tab-local" data-view="local" role="tab" aria-selected="true">For my machine</button>
+      <button type="button" class="nav-pill" id="btn-tab-custom" data-view="custom" role="tab" aria-selected="false">Any model</button>
+      <button type="button" class="nav-pill" id="btn-tab-downloaded" data-view="downloaded" role="tab" aria-selected="false">Downloaded</button>
+      <button type="button" class="nav-pill" id="btn-tab-guide" data-view="guide" role="tab" aria-selected="false">Guide</button>
+      <button type="button" class="nav-pill" id="btn-tab-lock" data-view="lock" role="tab" aria-selected="false">Lockfile</button>
+    </nav>
+
+    <!-- Main Beginner-Friendly View -->
+    <main id="view-local">
+      <section class="intro">
+        <h1>What you can run locally</h1>
+        <p class="subtitle">Pick a goal. We'll recommend the best model that fits safely in memory.</p>
+
+        <div class="goals" role="group" aria-label="Goal">
+          <button type="button" class="goal active" data-goal="all">Best fit</button>
+          <button type="button" class="goal" data-goal="coding">Coding</button>
+          <button type="button" class="goal" data-goal="reasoning">Reasoning</button>
+          <button type="button" class="goal" data-goal="fast">Fastest</button>
+        </div>
+      </section>
+
+      <div id="status" class="status" hidden></div>
+
+      <!-- Single Clear Hero Recommendation -->
+      <section id="hero-card" class="hero-card" hidden>
+        <div class="hero-badge">Recommended</div>
+        <div class="hero-head">
+          <div>
+            <h2 id="hero-name">—</h2>
+            <p id="hero-meta" class="hero-meta">—</p>
+          </div>
+          <div class="hero-speed">
+            <strong id="hero-toks">—</strong>
+            <span>tok/s est.</span>
+          </div>
+        </div>
+
+        <div class="mem-simple">
+          <div class="mem-simple-top">
+            <span>Memory usage</span>
+            <span id="hero-mem-label" class="mono">—</span>
+          </div>
+          <div class="mem-bar" aria-label="Memory usage">
+            <span id="hero-mem-fill" class="seg weights"></span>
+          </div>
+        </div>
+
+        <div class="cmd-wrap">
+          <code id="hero-cmd"></code>
+          <button type="button" id="btn-copy" class="primary">Copy command</button>
+        </div>
+      </section>
+
+      <!-- Clean, Scannable List of Other Options -->
+      <section id="options-section" class="options-section" hidden>
+        <h3 class="section-label">Other models that fit</h3>
+        <div id="options-list" class="options-list"></div>
+      </section>
+
+      <!-- Progressive Disclosure: Customize -->
+      <details class="disclosure" id="details-customize">
+        <summary>Customize context, engine &amp; models</summary>
+        <div class="disclosure-body">
+          <div class="ctrl-grid">
+            <label class="field">
+              <span>Context length <output id="ctx-out" class="mono">16384</output></span>
+              <input type="range" id="ctx" min="4096" max="131072" step="4096" value="16384" />
+            </label>
+            <label class="field">
+              <span>Engine</span>
+              <select id="filter-engine">
+                <option value="">Any engine</option>
+                <option value="mlx">mlx</option>
+                <option value="llamacpp">llama.cpp</option>
+                <option value="ollama">ollama</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Sort by</span>
+              <select id="filter-sort">
+                <option value="">Default</option>
+                <option value="tok_s">Fastest</option>
+                <option value="mem">Smallest</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>External drive / storage folder <small class="muted">(optional)</small></span>
+            <input type="text" id="cache-dir" placeholder="/Volumes/MyDrive/models" autocomplete="off" />
+          </label>
+
+          <div class="field">
+            <div class="model-list-head">
+              <span>Pick specific models <small class="muted">(none selected = all)</small></span>
+              <button type="button" id="btn-clear-sel" class="link-btn">Reset</button>
+            </div>
+            <input type="search" id="model-search" placeholder="Search models…" autocomplete="off" />
+            <div id="model-list" class="model-list"></div>
+          </div>
+
+          <div class="adv-footer">
+            <span id="cal-note" class="muted">Estimates are uncalibrated (±18%) until benchmarked on your machine.</span>
+            <button type="button" id="btn-probe" class="ghost tiny">Re-scan hardware</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Progressive Disclosure: Why larger models don't fit -->
+      <details class="disclosure" id="details-pruned">
+        <summary>Why didn't larger models fit? <span id="pruned-count" class="count-pill">0</span></summary>
+        <div class="disclosure-body">
+          <div id="pruned-list" class="pruned-list"></div>
+        </div>
+      </details>
+    </main>
+
+    <!-- Intuitive Open-Weight Model Sizer -->
+    <main id="view-custom" hidden>
+      <div class="lock-top">
+        <button type="button" class="link-btn" id="btn-back-from-custom">← Back to local sizing</button>
+        <label class="ghost tiny file-btn">
+          Load config.json
+          <input type="file" id="custom-config-file" accept=".json,application/json" hidden />
+        </label>
+      </div>
+      <section class="intro">
+        <h1>What does it take to run any model?</h1>
+        <p class="subtitle">Type a model size, pick a preset, or load its Hugging Face <code>config.json</code>. Zero downloads.</p>
+        <div class="goals" role="group" aria-label="Presets">
+          <button type="button" class="goal preset-btn active" data-params="1100" data-name="Amazon Ergo-1.0" data-ctx="32768">Ergo 1.1T</button>
+          <button type="button" class="goal preset-btn" data-params="671" data-name="DeepSeek-V3" data-ctx="32768">DeepSeek 671B</button>
+          <button type="button" class="goal preset-btn" data-params="70" data-name="Llama-3.3-70B" data-ctx="32768">Llama 70B</button>
+          <button type="button" class="goal preset-btn" data-params="32" data-name="Qwen2.5-32B" data-ctx="32768">Qwen 32B</button>
+        </div>
+      </section>
+
+      <section class="hero-card">
+        <div class="sizer-inputs">
+          <label class="field">
+            <span>Model name</span>
+            <input type="text" id="custom-name" value="Amazon Ergo-1.0" />
+          </label>
+          <label class="field">
+            <span>Total parameters (B)</span>
+            <input type="number" id="custom-params" min="0.5" max="5000" step="0.5" value="1100" />
+          </label>
+          <label class="field">
+            <span>Precision</span>
+            <select id="custom-prec">
+              <option value="4bit">4-bit (smallest)</option>
+              <option value="fp8">FP8 (balanced)</option>
+              <option value="bf16">BF16 (full quality)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Context length</span>
+            <select id="custom-ctx">
+              <option value="8192">8k tokens</option>
+              <option value="16384">16k tokens</option>
+              <option value="32768" selected>32k tokens</option>
+              <option value="131072">128k tokens</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="sizer-result">
+          <div class="sizer-verdict" id="custom-verdict">—</div>
+          <div class="sizer-stats">
+            <div class="stat-card"><div class="label">Weights</div><div class="val" id="custom-w-gb">—</div></div>
+            <div class="stat-card"><div class="label">KV &amp; overhead</div><div class="val" id="custom-kv-gb">—</div></div>
+            <div class="stat-card"><div class="label">Total needed</div><div class="val" id="custom-total-gb">—</div></div>
+          </div>
+          <div id="custom-hw-list" class="hw-tiers"></div>
+        </div>
+      </section>
+
+      <p class="empty">Rough planning estimate based on parameter count and precision. For exact architecture-aware KV &amp; TP/EP placement, use <code>inform catalog import-hf</code> + <code>inform plan</code> (see Guide).</p>
+    </main>
+
+    <!-- Downloaded Models View -->
+    <main id="view-downloaded" hidden>
+      <div class="lock-top">
+        <button type="button" class="link-btn" id="btn-back-from-downloaded">← Back to local sizing</button>
+        <button type="button" class="ghost tiny" id="btn-refresh-downloaded">Refresh</button>
+      </div>
+      <section class="intro">
+        <h1>Downloaded models</h1>
+        <p class="subtitle">Inspect disk usage and remove cached models locally. Zero network calls.</p>
+      </section>
+      <div class="field" style="margin-bottom: 16px;">
+        <span>External drive / cache folder <small class="muted">(optional — remembered after first scan)</small></span>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="dl-cache-dir" placeholder="e.g. /Volumes/MyDrive/models" style="flex:1;" />
+          <button type="button" class="primary" id="btn-scan-dl">Scan</button>
+        </div>
+      </div>
+      <div id="dl-summary" class="muted" style="font-size:0.85rem; margin-bottom:10px;"></div>
+      <div id="dl-list" class="options-list"></div>
+      <p id="dl-empty" class="empty">No downloaded models found yet.</p>
+    </main>
+
+    <!-- Usage & Features Guide View -->
+    <main id="view-guide" hidden>
+      <div class="lock-top">
+        <button type="button" class="link-btn" id="btn-back-from-guide">← Back to local sizing</button>
+      </div>
+      <section class="intro">
+        <h1>Usage &amp; features</h1>
+        <p class="subtitle">From sizing a laptop in one command to planning an air-gapped multi-node GPU fleet.</p>
+      </section>
+
+      <section class="guide-block">
+        <h2>Size any open-weight model (no weights download)</h2>
+        <p class="guide-p">Have a model that isn't in the built-in catalog — like <strong>Amazon Ergo-1.0</strong> (1.1T total / 55B active MoE) or a private fine-tune? Grab just its tiny <code>config.json</code> and import it offline:</p>
+        <div class="guide-code"><pre>inform catalog import-hf --id amazon/Ergo-1.0 --config ./config.json &gt; ergo.json
+inform local --catalog-models ./ergo.json --model amazon/Ergo-1.0 --ctx 32768</pre></div>
+        <p class="guide-p muted">For large multi-node models, pass <code>--catalog-models ./ergo.json</code> to <code>inform plan</code> with a cluster <code>fleet.yaml</code> (e.g. 8×H200 or 8×B200 nodes) to calculate exact TP/EP parallelism, KV cache headroom, and cost.</p>
+      </section>
+
+      <section class="guide-block">
+        <h2>What inform can do</h2>
+        <div class="feat-grid">
+          <div class="feat-card">
+            <strong>Local workstation</strong>
+            <p>Auto-detects Apple Silicon unified memory &amp; NVIDIA/AMD GPUs. Ranks fitting models and emits runnable <code>mlx</code>, <code>llama-server</code>, and <code>ollama</code> commands.</p>
+          </div>
+          <div class="feat-card">
+            <strong>Cluster planning</strong>
+            <p>Multi-node TP / PP / EP sizing, interconnect cliffs (NVLink vs PCIe), prefill/decode disaggregation, MIG slices, and HA failover headroom.</p>
+          </div>
+          <div class="feat-card">
+            <strong>Governance &amp; TCO</strong>
+            <p>Air-gapped by default (zero outbound calls). Policy gates for licenses, regions, and quantization, expiring waivers, CapEx/lease TCO, and API break-even.</p>
+          </div>
+          <div class="feat-card">
+            <strong>Deterministic artifacts</strong>
+            <p>Bit-identical RFC 8785 <code>plan.lock.json</code> lockfiles, CI drift checks (<code>inform diff</code>), Helm values, AIBrix manifests, and Day-0 eval specs.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="guide-block">
+        <h2>CLI quick reference</h2>
+        <div class="cmd-table">
+          <div class="cmd-row"><code>inform ui</code><span>Open this local web console (loopback only)</span></div>
+          <div class="cmd-row"><code>inform local [--ctx 32768] [--sort tok_s]</code><span>Check what fits on this machine</span></div>
+          <div class="cmd-row"><code>inform doctor</code><span>Check hardware probe, catalog, and installed runtimes</span></div>
+          <div class="cmd-row"><code>inform init</code><span>Scaffold <code>inform.yaml</code>, <code>fleet.yaml</code>, and <code>workload.yaml</code></span></div>
+          <div class="cmd-row"><code>inform plan -f inform.yaml --emit ./out</code><span>Generate <code>plan.lock.json</code> and runnable manifests</span></div>
+          <div class="cmd-row"><code>inform verify --strict -f inform.yaml</code><span>CI gate: fail on fleet deficits or policy violations</span></div>
+          <div class="cmd-row"><code>inform diff old.lock.json new.lock.json</code><span>Compare cliffs, GPUs, policy, and monthly cost</span></div>
+          <div class="cmd-row"><code>inform catalog import-hf --id … --config …</code><span>Import any HF-style <code>config.json</code> offline</span></div>
+          <div class="cmd-row"><code>inform calibrate fit --bench telemetry.json</code><span>Fit estimates to your own real benchmark runs</span></div>
+        </div>
+      </section>
+
+      <section class="guide-block">
+        <h2>What inform does <em>not</em> do</h2>
+        <p class="guide-p muted"><code>inform</code> is a capacity and governance <strong>planner</strong>. It does not download or store model weights, serve tokens, route requests, or autoscale live pods. It computes the plan and hands you the exact command or manifest to run.</p>
+      </section>
+    </main>
+
+    <!-- Lockfile Explorer View (clean, hidden by default) -->
+    <main id="view-lock" hidden>
+      <div class="lock-top">
+        <button type="button" class="link-btn" id="btn-back-local">← Back to local sizing</button>
+        <label class="ghost tiny file-btn">
+          Open plan.lock.json
+          <input type="file" id="lock-file" accept=".json,application/json" hidden />
+        </label>
+      </div>
+      <section class="intro">
+        <h1>Lockfile explorer</h1>
+        <p class="subtitle">Inspect a cluster <code>plan.lock.json</code> locally in your browser. Nothing is uploaded.</p>
+      </section>
+      <div id="lock-summary" class="lock-summary" hidden></div>
+      <div id="lock-recs" class="lock-recs"></div>
+      <p id="lock-empty" class="empty">Choose a <code>plan.lock.json</code> file generated by <code>inform plan --out plan.lock.json</code>.</p>
+    </main>
+
+    <footer class="foot">
+      <span>100% local · air-gapped · <code id="bind">127.0.0.1</code> · Estimates only (verify licenses &amp; checksums before running models)</span>
+      <span id="version"></span>
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

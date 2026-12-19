@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inform.io/schemas/icap/v1/problem.schema.json",
+  "title": "ICAP ProblemInstance",
+  "type": "object",
+  "required": [
+    "benchmark_version",
+    "instance_id",
+    "track",
+    "division",
+    "split",
+    "ood_axis",
+    "hardware_pools",
+    "models",
+    "workloads"
+  ],
+  "properties": {
+    "benchmark_version": { "type": "string", "const": "icap/v1" },
+    "instance_id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "track": { "type": "string", "enum": ["A_local", "B_cluster", "C_enterprise"] },
+    "division": { "type": "string", "enum": ["closed_zs", "closed_cal", "open"] },
+    "split": { "type": "string", "enum": ["public_dev", "public_test", "sealed_private"] },
+    "ood_axis": {
+      "type": "string",
+      "enum": ["in_dist", "ood_arch", "ood_ctx", "ood_scale"]
+    },
+    "air_gapped": { "type": "boolean", "default": true },
+    "hardware_pools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["pool_id", "nodes", "cpu"],
+        "properties": {
+          "pool_id": { "type": "string" },
+          "isolation_zone": { "type": "string" },
+          "failure_domains": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 1 }
+          },
+          "nodes": { "type": "integer", "minimum": 1 },
+          "accelerator": {
+            "type": "object",
+            "required": ["vendor", "chip", "memory_architecture", "memory_gb", "chips_per_node"],
+            "properties": {
+              "vendor": { "type": "string", "enum": ["nvidia", "amd", "apple", "google_tpu", "intel"] },
+              "chip": { "type": "string" },
+              "form_factor": { "type": "string", "enum": ["SXM", "PCIe", "OAM", "Unified", "NVL72", "TPU_Pod"] },
+              "memory_architecture": { "type": "string", "enum": ["discrete", "unified"] },
+              "memory_gb": { "type": "number", "exclusiveMinimum": 0 },
+              "chips_per_node": { "type": "integer", "minimum": 1 },
+              "hbm_bandwidth_gbps": { "type": "number", "exclusiveMinimum": 0 },
+              "compute_tflops_bf16": { "type": "number", "minimum": 0 },
+              "compute_tflops_fp8": { "type": "number", "minimum": 0 },
+              "compute_tflops_fp4": { "type": "number", "minimum": 0 }
+            }
+          },
+          "cpu": {
+            "type": "object",
+            "required": ["cores", "ram_gb"],
+            "properties": {
+              "cores": { "type": "integer", "minimum": 1 },
+              "ram_gb": { "type": "number", "exclusiveMinimum": 0 },
+              "ram_bandwidth_gbps": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          },
+          "interconnect": {
+            "type": "object",
+            "properties": {
+              "intra_node_topology": {
+                "type": "string",
+                "enum": ["none", "pcie_gen4", "pcie_gen5", "nvlink_nvswitch", "nvl72", "xgmi", "tpu_ici_2d", "tpu_ici_3d"]
+              },
+              "intra_node_domain_size": { "type": "integer", "minimum": 1 },
+              "inter_node_topology": {
+                "type": "string",
+                "enum": ["none", "ethernet", "roce_v2", "infiniband_ndr", "tpu_ici_3d"]
+              },
+              "nics_per_node": { "type": "integer", "minimum": 0 },
+              "per_nic_bandwidth_gbps": { "type": "number", "minimum": 0 },
+              "rdma": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["model_id", "architecture", "total_params_b", "max_position_embeddings"],
+        "properties": {
+          "model_id": { "type": "string" },
+          "architecture": { "type": "string", "enum": ["dense", "moe", "mla_moe", "hybrid_ssm"] },
+          "total_params_b": { "type": "number", "exclusiveMinimum": 0 },
+          "active_params_b": { "type": "number", "exclusiveMinimum": 0 },
+          "layers": { "type": "integer", "minimum": 1 },
+          "hidden_dim": { "type": "integer", "minimum": 1 },
+          "kv_heads": { "type": "integer", "minimum": 1 },
+          "head_dim": { "type": "integer", "minimum": 1 },
+          "max_position_embeddings": { "type": "integer", "minimum": 512 },
+          "license_spdx": { "type": "string" },
+          "weights_sha256": { "type": "string" }
+        }
+      }
+    },
+    "workloads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["workload_id", "class", "max_context_len", "slo"],
+        "properties": {
+          "workload_id": { "type": "string" },
+          "class": { "type": "string", "enum": ["local_interactive", "interactive", "agentic", "batch", "compound_dag"] },
+          "isolation_zone": { "type": "string" },
+          "trace_corpus": {
+            "type": "string",
+            "enum": ["Trace-Code-Local", "Trace-Copilot-Prod", "Trace-Agent-Swarm", "Trace-Compound-RAG-Batch"]
+          },
+          "arrival_rate_rps": { "type": "number", "minimum": 0 },
+          "session_arrival_rate_rps": { "type": "number", "minimum": 0 },
+          "turns_per_session": { "type": "integer", "minimum": 1 },
+          "concurrency": { "type": "integer", "minimum": 1 },
+          "input_p95": { "type": "integer", "minimum": 1 },
+          "output_p95": { "type": "integer", "minimum": 1 },
+          "max_context_len": { "type": "integer", "minimum": 1 },
+          "availability_tier": { "type": "string", "enum": ["none", "dev", "n_plus_1", "active_active_2n"] },
+          "slo": {
+            "type": "object",
+            "properties": {
+              "ttft_p95_ms": { "type": "number", "exclusiveMinimum": 0 },
+              "itl_p95_ms": { "type": "number", "exclusiveMinimum": 0 },
+              "e2e_p95_ms": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "calibration_pack_uri": { "type": ["string", "null"] },
+    "governance_spec": { "type": ["object", "null"] },
+    "economics_spec": { "type": ["object", "null"] }
+  }
+}

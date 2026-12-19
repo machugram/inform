@@ -1,0 +1,24 @@
+name: sovereign-tco-2026
+currency: USD
+
+capex_defaults:
+  depreciation_years: 4
+  wacc_pct: 8.0                         # All *_pct fields are 0..100
+  annual_hardware_maintenance_pct: 6.0
+  pue: 1.35
+  electricity_cost_per_kwh: 0.14
+  colocation_cost_per_kw_month: 165.0
+  ops_fte_annual_cost: 220000.0
+  nodes_managed_per_fte: 24
+
+hardware_costs:
+  - { chip: H200, vram_gb: 141, form_factor: SXM, gpus_per_node: 8, provider: on_prem, pricing_model: on_prem_capex, capex: { node_purchase_cost: 340000.0, node_tdp_kw: 10.2 } }
+  - { chip: L40S, vram_gb: 48, form_factor: PCIe, gpus_per_node: 4, provider: on_prem, pricing_model: on_prem_capex, capex: { node_purchase_cost: 68000.0, node_tdp_kw: 2.2 } }
+  - { chip: H200, vram_gb: 141, form_factor: SXM, provider: sovereign_byoc, pricing_model: hourly_lease, lease: { gpu_hourly_rate: 3.15, commitment_discount_pct: 15.0 } }
+  - { pool_id: pool-cpu-orchestration, provider: on_prem, pricing_model: on_prem_capex, capex: { node_purchase_cost: 12000.0, node_tdp_kw: 0.5 } }
+
+baselines:
+  - { id: sovereign-managed-api-70b, input_per_1m_tokens: 0.70, output_per_1m_tokens: 2.10, cached_input_per_1m_tokens: 0.18 }
+  - { id: frontier-proprietary-api, input_per_1m_tokens: 3.00, output_per_1m_tokens: 15.00, cached_input_per_1m_tokens: 0.75 }
+
+utilization_scenarios: [0.15, 0.30, 0.50, 0.75]

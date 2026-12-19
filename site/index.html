@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Check what AI models fit on your machine before you download them. Plan locally or across a GPU cluster with one offline Go binary." />
+  <meta property="og:title" content="inform — know what runs before you download" />
+  <meta property="og:description" content="Pick a goal, see the best AI model that safely fits your computer, run it from an external drive, and manage downloaded models — 100% offline." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.com/machugram/inform" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="inform — know what runs before you download" />
+  <meta name="twitter:description" content="Check what AI models fit on your machine before you download them. Web UI, TUI, and CLI — 100% offline." />
+  <title>inform — know what runs before you download</title>
+  <meta name="theme-color" content="#2c2826" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("inform-theme");
+        var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) {
+          document.documentElement.classList.add("dark");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = "#eae8e6";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="topbar">
+    <a class="announce" href="https://github.com/machugram/inform/releases">
+      <span>v0.1.0 · Open source · Works 100% offline</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <header class="site-header">
+      <a class="brand" href="#top">inform</a>
+      <nav>
+        <a href="#product">Product</a>
+        <a href="features.html">Features</a>
+        <a href="#compare">Compare</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/machugram/inform">GitHub</a>
+      </nav>
+      <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm0-16h-1.2v2.4H12V2zm0 17.6h-1.2V22H12v-2.4zM4.2 11.4H2v1.2h2.2v-1.2zm17.8 0h-2.2v1.2H22v-1.2zM6.1 5.3 4.4 3.6l-.8.8 1.7 1.7.8-.8zm13.3 13.3-1.7-1.7-.8.8 1.7 1.7.8-.8zM6.1 18.7l-.8-.8-1.7 1.7.8.8 1.7-1.7zm12.5-12.6-.8-.8-1.7 1.7.8.8 1.7-1.7z"/>
+        </svg>
+      </button>
+    </header>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <h1>Know what runs.<br />Before you download.</h1>
+      <p>Pick a goal, see the best AI model that safely fits your computer, and launch it with one command — no guesswork, no wasted disk space.</p>
+    </section>
+
+    <figure class="product" id="product">
+      <div class="shot" aria-hidden="true">
+        <div class="ui v2-ui">
+          <header class="v2-top">
+            <div class="v2-brand">
+              <span class="v2-mark">in</span>
+              <strong>inform</strong>
+            </div>
+            <div class="v2-top-right">
+              <span class="v2-pill">Apple M3 Pro · 18 GB</span>
+            </div>
+          </header>
+
+          <div class="v2-nav">
+            <span class="v2-tab on">For my machine</span>
+            <span class="v2-tab">Any model</span>
+            <span class="v2-tab">Downloaded</span>
+            <span class="v2-tab">Guide</span>
+            <span class="v2-tab">Lockfile</span>
+          </div>
+
+          <div class="v2-intro">
+            <strong>What you can run locally</strong>
+            <span>Pick a goal. We recommend the best model that fits safely in memory.</span>
+            <div class="v2-goals">
+              <span class="v2-goal">Best fit</span>
+              <span class="v2-goal on">Coding</span>
+              <span class="v2-goal">Reasoning</span>
+              <span class="v2-goal">Fastest</span>
+            </div>
+          </div>
+
+          <div class="v2-hero">
+            <div class="v2-hero-top">
+              <div>
+                <div class="v2-badge">Recommended</div>
+                <div class="v2-model">Qwen2.5-Coder-7B-Instruct <span class="v2-disk">On disk</span></div>
+                <div class="v2-meta">7.6B params · 4-bit · mlx</div>
+              </div>
+              <div class="v2-speed"><b>~26</b><span>tok/s est.</span></div>
+            </div>
+            <div class="v2-mem">
+              <div class="v2-mem-top"><span>Memory usage</span><span>6.0 of 18 GB</span></div>
+              <div class="v2-bar"><i style="width: 33.3%"></i></div>
+            </div>
+            <div class="v2-cmd">
+              <code>mlx_lm.server --model mlx-community/Qwen2.5-Coder-7B-Instruct-4bit</code>
+              <span class="v2-btn">Copy command</span>
+            </div>
+          </div>
+
+          <div class="v2-rows">
+            <div class="v2-row"><span><strong>Qwen2.5-3B-Instruct</strong><small>4-bit · mlx</small></span><em>~58 tok/s · 3.4 GB</em></div>
+            <div class="v2-row"><span><strong>Phi-4-mini-instruct</strong><small>4-bit · mlx</small></span><em>~42 tok/s · 3.8 GB</em></div>
+            <div class="v2-row"><span><strong>DeepSeek-R1-Distill-Qwen-7B</strong><small>4-bit · mlx</small></span><em>~26 tok/s · 6.0 GB</em></div>
+          </div>
+
+          <div class="v2-disclosures">
+            <div><span>Customize context, engine &amp; models</span><b>+</b></div>
+            <div><span>Why didn't larger models fit? (14)</span><b>+</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <code>inform ui</code> running locally on an 18 GB MacBook Pro. Zero accounts, zero cloud calls.
+      </figcaption>
+    </figure>
+
+    <section class="feature" id="cliffs">
+      <h2>Stop downloading models that crash your machine.</h2>
+      <p>inform leaves room for macOS and your apps, warns you before a model will slow down or run out of memory, and tells you what upgrade you'd actually need.</p>
+      <div class="frame" aria-hidden="true">
+        <div class="panel cliff-panel">
+          <h3>Why larger models don't fit on 18 GB</h3>
+          <ul class="cliffs">
+            <li><span>Qwen3-8B</span><b>Almost fits</b><em>Try shorter context (8k)</em></li>
+            <li><span>Gemma-3-12B</span><b>Too big</b><em>Best on 24 GB+</em></li>
+            <li><span>Qwen2.5-14B</span><b>Too big</b><em>Best on 24 GB+</em></li>
+            <li><span>Gemma-3-27B</span><b>Too big</b><em>Best on 32 GB+</em></li>
+            <li><span>Qwen2.5-32B</span><b>Too big</b><em>Best on 36 GB+</em></li>
+            <li><span>Mixtral-8x7B</span><b>Too big</b><em>Best on 48 GB+</em></li>
+            <li><span>Llama-3.3-70B</span><b>Too big</b><em>Best on 64 GB+</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="emit">
+      <h2>Run it straight from an external drive.</h2>
+      <p>Low on internal storage? Point inform at any drive or folder. It launches the right runtime for your model and tells you the moment it's actually ready to answer.</p>
+      <div class="frame run-frame" aria-hidden="true">
+        <span class="run-label">Example</span>
+        <code>inform run --model Qwen/Qwen2.5-Coder-7B-Instruct --cache-dir /Volumes/MyDrive/models</code>
+        <p class="run-note" style="margin-top: 10px;">✓ Ready! Model loaded &amp; responding at http://127.0.0.1:8081/v1</p>
+      </div>
+    </section>
+
+    <section class="feature" id="more">
+      <h2>Built for laptops today. Ready for teams tomorrow.</h2>
+      <p>Start simple with the web UI or terminal browser. When you need to plan a real GPU server or cluster, the exact same tool scales up with you.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <h3>Manage downloaded models</h3>
+          <p>See every model cached on your Mac or external drive, check exact disk usage, and delete old ones in two clicks.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Size any open-weight model</h3>
+          <p>Curious what it takes to run a 70B or 1T model like Amazon Ergo? Enter the size or drop its config file for an instant hardware check.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Web UI &amp; terminal UI</h3>
+          <p>Use <code>inform ui</code> in your browser for a visual guide, or <code>inform tui</code> right inside your terminal for fast keyboard navigation.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Cluster &amp; cost planning</h3>
+          <p>For teams: estimate GPU counts, latency, monthly costs, and compliance rules — all saved in a single reviewable file.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wide" id="compare">
+      <h2>How inform compares.</h2>
+      <p>Simple enough for a first-time local setup. Deep enough when you need to plan a full server fleet.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th class="us">inform</th>
+              <th>llmfit</th>
+              <th>Vidur</th>
+              <th>AIC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Works on Mac &amp; laptops</td><td class="us">Yes</td><td>Yes</td><td>—</td><td>—</td></tr>
+            <tr><td>Web UI + Terminal UI</td><td class="us">Both</td><td>TUI</td><td>—</td><td>—</td></tr>
+            <tr><td>Gives you the run command</td><td class="us">Yes</td><td>—</td><td>—</td><td>Configs</td></tr>
+            <tr><td>External drive &amp; disk cleanup</td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Scales to GPU clusters</td><td class="us">Yes</td><td>—</td><td>Yes</td><td>NVIDIA</td></tr>
+            <tr><td>Cost &amp; policy checks</td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Offline by default</td><td class="us">Yes</td><td>Local DB</td><td>Traces</td><td>Cloud lean</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="feature install" id="install">
+      <h2>Try it in under a minute.</h2>
+      <p>One tiny binary. Zero cloud accounts. Never sends your data anywhere.</p>
+      <pre class="install-pre"><span class="prompt">$</span> curl -fsSL https://raw.githubusercontent.com/machugram/inform/main/install.sh | sh
+<span class="prompt">$</span> inform ui        <span class="dim"># open the web app</span>
+<span class="prompt">$</span> inform tui       <span class="dim"># or browse in your terminal</span></pre>
+      <div class="actions">
+        <a class="btn" href="features.html">See all features</a>
+        <a class="quiet-link" href="https://github.com/machugram/inform">View on GitHub</a>
+      </div>
+      <p class="note">macOS and Linux · Apache-2.0 · Speed and memory numbers are estimates.</p>
+    </section>
+
+    <section class="close">
+      <h2>Check it. Run it. Own it.</h2>
+      <p>From your laptop to a full GPU cluster.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <strong>inform</strong>
+        <p>Plan, run, and manage local AI models — completely offline.</p>
+      </div>
+      <nav>
+        <a href="features.html">Features</a>
+        <a href="https://github.com/machugram/inform">GitHub</a>
+        <a href="https://github.com/machugram/inform/blob/main/TERMS.md">Terms</a>
+        <a href="https://github.com/machugram/inform/blob/main/SECURITY.md">Security</a>
+      </nav>
+      <p class="base"><span>© 2026 inform contributors</span><span>v0.1.0</span></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

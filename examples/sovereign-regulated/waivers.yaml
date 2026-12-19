@@ -1,0 +1,16 @@
+name: sovereign-waivers-2026-q4
+
+waivers:
+  - id: waiver-2026-001
+    rule_id: licensing.spdx.waiver_required
+    scope:
+      workload_id: analyst-copilot
+      model_id: meta-llama/Llama-3.3-70B-Instruct
+    approver: legal-ai-review-board@enterprise.example
+    justification: "Approved fallback candidate under Enterprise Llama Community License review #LR-4821."
+    issued_at: "2026-12-01T00:00:00Z"
+    expires_at: "2027-06-01T00:00:00Z"
+    signature:
+      algorithm: ecdsa-p256-sha256
+      key_id: legal-waiver-signer-01
+      sig_b64: "MEYCIQCa..."

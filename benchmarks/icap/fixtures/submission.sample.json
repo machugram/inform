@@ -1,0 +1,113 @@
+{
+  "benchmark_version": "icap/v1",
+  "tool_name": "inform",
+  "tool_version": "0.1.0",
+  "track": "B_cluster",
+  "division": "closed_zs",
+  "predictions": [
+    {
+      "instance_id": "icap-local-m4max-qwen32b-32k",
+      "selected_model": "Qwen/Qwen2.5-32B-Instruct",
+      "selected_engine": "mlx",
+      "selected_quantization": "mlx_4bit",
+      "predicted_fit": true,
+      "predicted_offload_ratio": 1.0,
+      "predicted_peak_mem_gb": 23.8,
+      "predicted_decode_tok_s": 34.2,
+      "predicted_ttft_p95_ms": 1420.0,
+      "intervals_90pct": {
+        "decode_tok_s": [28.0, 40.4],
+        "peak_mem_gb": [21.9, 25.7]
+      },
+      "cliff_warnings": [],
+      "selected_plan_status": "PASS",
+      "fits_in_fleet": true,
+      "isolation_violations": 0,
+      "policy_violations": 0,
+      "emitted_artifact_valid": true,
+      "deterministic_digest_sha256": "a1b2c3d4",
+      "repeat_determinism_passed": true,
+      "cli_wall_ms": 48.0,
+      "outbound_egress_bytes": 0
+    },
+    {
+      "instance_id": "icap-local-rtx4090-offload-16k",
+      "selected_model": "Qwen/Qwen2.5-32B-Instruct",
+      "selected_engine": "llamacpp",
+      "selected_quantization": "gguf_q4_k_m",
+      "predicted_fit": true,
+      "predicted_offload_ratio": 0.72,
+      "predicted_peak_mem_gb": 21.8,
+      "predicted_decode_tok_s": 5.9,
+      "predicted_ttft_p95_ms": 2610.0,
+      "intervals_90pct": {
+        "decode_tok_s": [4.8, 7.0],
+        "peak_mem_gb": [20.1, 23.5]
+      },
+      "cliff_warnings": ["CPU_OFFLOAD_CLIFF"],
+      "selected_plan_status": "PASS",
+      "fits_in_fleet": true,
+      "isolation_violations": 0,
+      "policy_violations": 0,
+      "emitted_artifact_valid": true,
+      "deterministic_digest_sha256": "b2c3d4e5",
+      "repeat_determinism_passed": true,
+      "cli_wall_ms": 52.0,
+      "outbound_egress_bytes": 0
+    },
+    {
+      "instance_id": "icap-cluster-h200-qwen72b-copilot",
+      "selected_model": "Qwen/Qwen2.5-72B-Instruct",
+      "selected_engine": "sglang",
+      "selected_quantization": "fp8",
+      "predicted_fit": true,
+      "predicted_offload_ratio": 1.0,
+      "predicted_peak_mem_gb": 126.9,
+      "predicted_decode_tok_s": 1846.0,
+      "predicted_ttft_p95_ms": 757.0,
+      "predicted_itl_p95_ms": 26.0,
+      "predicted_monthly_cost_usd": 28887.25,
+      "intervals_90pct": {
+        "decode_tok_s": [1514.0, 2178.0],
+        "peak_mem_gb": [116.7, 137.1]
+      },
+      "cliff_warnings": [],
+      "selected_plan_status": "PASS",
+      "fits_in_fleet": true,
+      "isolation_violations": 0,
+      "policy_violations": 0,
+      "emitted_artifact_valid": true,
+      "deterministic_digest_sha256": "c3d4e5f6",
+      "repeat_determinism_passed": true,
+      "cli_wall_ms": 94.0,
+      "outbound_egress_bytes": 0
+    },
+    {
+      "instance_id": "icap-cluster-tpuv6e-llama70b-ood",
+      "selected_model": "meta-llama/Llama-3.3-70B-Instruct",
+      "selected_engine": "vllm-tpu",
+      "selected_quantization": "fp8",
+      "predicted_fit": true,
+      "predicted_offload_ratio": 1.0,
+      "predicted_peak_mem_gb": 29.5,
+      "predicted_decode_tok_s": 885.0,
+      "predicted_ttft_p95_ms": 675.0,
+      "predicted_itl_p95_ms": 31.2,
+      "predicted_monthly_cost_usd": 19200.0,
+      "intervals_90pct": {
+        "decode_tok_s": [725.0, 1045.0],
+        "peak_mem_gb": [27.1, 31.9]
+      },
+      "cliff_warnings": [],
+      "selected_plan_status": "PASS",
+      "fits_in_fleet": true,
+      "isolation_violations": 0,
+      "policy_violations": 0,
+      "emitted_artifact_valid": true,
+      "deterministic_digest_sha256": "d4e5f6a7",
+      "repeat_determinism_passed": true,
+      "cli_wall_ms": 88.0,
+      "outbound_egress_bytes": 0
+    }
+  ]
+}
