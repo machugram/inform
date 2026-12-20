@@ -95,8 +95,8 @@ func printUsage() {
 Usage:
   inform ui        [--addr 127.0.0.1:7420] [--no-open]
   inform tui       [--ctx <tokens>] [--cache-dir <path>]
-  inform local     [--model <id>] [--ctx <tokens>] [--engine <name>] [--quant <fmt>] [--cache-dir <path>] [--sort tok_s|mem|model] [--fleet <yaml>] [--workload <yaml>] [--calibration <json>] [--catalog-models <json>] [--limit N] [--json]
-  inform run       [--model <id>] [--ctx <tokens>] [--engine <name>] [--cache-dir <path>] [--port <n>] [--dry-run] [--yes]
+  inform local     [--model <id>] [--ctx <tokens>] [--engine <name>] [--quant <fmt>] [--cache-dir <path>] [--sort tok_s|mem|model] [--fleet <yaml>] [--workload <yaml>] [--calibration <json>] [--no-calibration] [--catalog-models <json>] [--limit N] [--json]
+  inform run       [--model <id>] [--ctx <tokens>] [--engine <name>] [--cache-dir <path>] [--port <n>] [--calibration <json>] [--no-calibration] [--dry-run] [--yes]
   inform models    <list | rm <model-id>> [--cache-dir <path>] [--yes] [--json]
   inform init      [--dir .] [--force]
   inform diff      <old-plan.lock.json> <new-plan.lock.json>
@@ -106,7 +106,7 @@ Usage:
   inform plan      [-f inform.yaml | --fleet <yaml> --workload <yaml> ...] [--calibration <json>] [--catalog-models <json>] [--out plan.lock.json] [--emit dir/] [--json]
   inform verify    --strict [-f inform.yaml | ...] [--calibration <json>] [--catalog-models <json>]
   inform catalog   <list | show [--json] <id> | import-hf --id <name> --config <config.json>>
-  inform calibrate fit --bench <telemetry.json> [--out calib.json]
+  inform calibrate fit --bench <telemetry.json> [--out calib.json] [--save]
 
 Local golden path:
   inform ui                                          # GUI on loopback (opens browser)
@@ -159,6 +159,7 @@ func cmdLocal(args []string) error {
 	fleetPath := fs.String("fleet", "", "optional local fleet.yaml")
 	workloadPath := fs.String("workload", "", "optional local workload.yaml")
 	calibPath := fs.String("calibration", "", "optional calibration profiles/samples JSON")
+	noCalib := fs.Bool("no-calibration", false, "ignore saved default calibration profile")
 	catModelsPath := fs.String("catalog-models", "", "optional model cards or HF config JSON")
 	engineFilter := fs.String("engine", "", "filter feasible rows by engine (mlx, llamacpp, ollama, vllm, sglang)")
 	quantFilter := fs.String("quant", "", "filter feasible rows by quantization")
@@ -198,10 +199,19 @@ func cmdLocal(args []string) error {
 		cat.MergeModels(extra)
 	}
 	var calib map[string]solver.CalibMultipliers
-	if *calibPath != "" {
-		calib, err = calibrate.LoadProfiles(*calibPath)
-		if err != nil {
-			return err
+	var calibSource string
+	if !*noCalib {
+		if *calibPath != "" {
+			calib, err = calibrate.LoadProfiles(*calibPath)
+			if err != nil {
+				return err
+			}
+			calibSource = *calibPath
+		} else {
+			calib, calibSource, err = calibrate.LoadDefaultProfiles()
+			if err != nil {
+				return err
+			}
 		}
 	}
 
@@ -247,7 +257,7 @@ func cmdLocal(args []string) error {
 				SelectionPolicy: "per_model_compare",
 				Traffic:         workload.TrafficConfig{Concurrency: 1},
 				Tokens: workload.TokenConfig{
-					InputP50: 4096, InputP95: (*ctxFlag * 3) / 4,
+					InputP50: min(4096, (*ctxFlag*3)/4), InputP95: (*ctxFlag * 3) / 4,
 					OutputP50: 512, OutputP95: 1024, MaxContextLen: *ctxFlag,
 				},
 				SLO:    workload.SLOConfig{ITLP95Ms: 80},
@@ -269,6 +279,9 @@ func cmdLocal(args []string) error {
 		return nil
 	}
 
+	if calibSource != "" && !*jsonOut {
+		fmt.Fprintf(os.Stderr, "using calibration: %s\n", calibSource)
+	}
 	printLocalHuman(fl, cat, res, elapsed, *limitFlag, *ctxFlag, *cacheDir)
 	return nil
 }
@@ -281,6 +294,8 @@ func cmdRun(args []string) error {
 	cacheDir := fs.String("cache-dir", "", "optional model storage directory (e.g. /Volumes/SSD/models)")
 	port := fs.Int("port", 0, "optional server port override (e.g. 8081)")
 	catModelsPath := fs.String("catalog-models", "", "optional model cards or HF config JSON")
+	calibPath := fs.String("calibration", "", "optional calibration profiles/samples JSON")
+	noCalib := fs.Bool("no-calibration", false, "ignore saved default calibration profile")
 	dryRun := fs.Bool("dry-run", false, "print command and checks without executing")
 	yes := fs.Bool("yes", false, "skip confirmation prompt")
 	if err := fs.Parse(args); err != nil {
@@ -317,14 +332,33 @@ func cmdRun(args []string) error {
 			SelectionPolicy: "per_model_compare",
 			Traffic:         workload.TrafficConfig{Concurrency: 1},
 			Tokens: workload.TokenConfig{
-				InputP50: 4096, InputP95: (*ctxFlag * 3) / 4,
+				InputP50: min(4096, (*ctxFlag*3)/4), InputP95: (*ctxFlag * 3) / 4,
 				OutputP50: 512, OutputP95: 1024, MaxContextLen: *ctxFlag,
 			},
 			SLO:    workload.SLOConfig{ITLP95Ms: 80},
 			Models: models,
 		}},
 	}
-	res, err := solver.Solve(solver.SolveRequest{Fleet: fl, Workload: wl, Catalog: cat, Now: time.Now().UTC()})
+	var calib map[string]solver.CalibMultipliers
+	var calibSource string
+	if !*noCalib {
+		if *calibPath != "" {
+			calib, err = calibrate.LoadProfiles(*calibPath)
+			if err != nil {
+				return err
+			}
+			calibSource = *calibPath
+		} else {
+			calib, calibSource, err = calibrate.LoadDefaultProfiles()
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if calibSource != "" {
+		fmt.Fprintf(os.Stderr, "using calibration: %s\n", calibSource)
+	}
+	res, err := solver.Solve(solver.SolveRequest{Fleet: fl, Workload: wl, Catalog: cat, Calibration: calib, Now: time.Now().UTC()})
 	if err != nil {
 		return err
 	}
@@ -1322,11 +1356,12 @@ func cmdCatalog(args []string) error {
 
 func cmdCalibrate(args []string) error {
 	if len(args) == 0 || args[0] != "fit" {
-		return fmt.Errorf("usage: inform calibrate fit --bench <telemetry.json> [--out calib.json]")
+		return fmt.Errorf("usage: inform calibrate fit --bench <telemetry.json> [--out calib.json] [--save]")
 	}
 	fs := flag.NewFlagSet("fit", flag.ContinueOnError)
 	benchPath := fs.String("bench", "", "path to calibration samples JSON")
 	outPath := fs.String("out", "", "optional path to write fitted calibration profiles JSON")
+	saveDefault := fs.Bool("save", false, "save fitted profiles to default local path (~/.config/inform/calib.json)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -1343,7 +1378,7 @@ func cmdCalibrate(args []string) error {
 	}
 	var b []byte
 	if len(profiles) == 1 {
-		if def, ok := profiles["default"]; ok && *outPath == "" {
+		if def, ok := profiles["default"]; ok && *outPath == "" && !*saveDefault {
 			b, _ = json.MarshalIndent(def, "", "  ")
 		}
 	}
@@ -1354,6 +1389,19 @@ func cmdCalibrate(args []string) error {
 		if err := os.WriteFile(*outPath, append(b, '\n'), 0o644); err != nil {
 			return err
 		}
+	}
+	if *saveDefault {
+		target := calibrate.DefaultProfilePath()
+		if target == "" {
+			return fmt.Errorf("could not determine default calibration path")
+		}
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(target, append(b, '\n'), 0o644); err != nil {
+			return err
+		}
+		fmt.Fprintf(os.Stderr, "saved calibration to %s\n", target)
 	}
 	fmt.Println(string(b))
 	return nil

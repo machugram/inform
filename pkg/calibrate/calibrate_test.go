@@ -70,3 +70,32 @@ func TestFitBoundedNNLSRejectsZeroValidAndLoadsProfiles(t *testing.T) {
 		t.Fatalf("LoadProfiles failed: loaded=%+v err=%v", loaded, err)
 	}
 }
+
+func TestLoadDefaultProfilesRespectsXDGConfigHome(t *testing.T) {
+	xdg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+
+	profs, path, err := LoadDefaultProfiles()
+	if err != nil || profs != nil || path != "" {
+		t.Fatalf("expected missing default profile to return nil, got profs=%+v path=%q err=%v", profs, path, err)
+	}
+
+	target := DefaultProfilePath()
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(target, []byte(`{"M3-Pro|mlx|dense":{"comp":1.2,"mem":0.94,"comm":1.0,"ovh":1.1,"band_pct":10.9}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	profs, path, err = LoadDefaultProfiles()
+	if err != nil {
+		t.Fatalf("LoadDefaultProfiles failed: %v", err)
+	}
+	if path != target {
+		t.Fatalf("expected path %q, got %q", target, path)
+	}
+	if profs["M3-Pro|mlx|dense"].Band != 10.9 {
+		t.Fatalf("unexpected profile: %+v", profs)
+	}
+}

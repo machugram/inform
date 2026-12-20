@@ -31,6 +31,7 @@ type hfConfig struct {
 	NumExpertsPerTok      int      `json:"num_experts_per_tok"`
 	SlidingWindow         int      `json:"sliding_window"`
 	SlidingWindowPattern  int      `json:"sliding_window_pattern"`
+	UseSlidingWindow      *bool    `json:"use_sliding_window"`
 	TieWordEmbeddings     *bool    `json:"tie_word_embeddings"`
 }
 
@@ -67,12 +68,24 @@ func importHFBytes(id, path string, b []byte) (*ModelSpec, error) {
 	if cfg.NRoutedExperts > experts {
 		experts = cfg.NRoutedExperts
 	}
+	fullLayers := cfg.NumHiddenLayers
+	swaLayers := 0
+	slidingActive := cfg.SlidingWindow > 0 && (cfg.UseSlidingWindow == nil || *cfg.UseSlidingWindow) &&
+		(cfg.SlidingWindowPattern > 1 || cfg.SlidingWindow < maxCtx)
+	if slidingActive && cfg.SlidingWindowPattern > 1 {
+		fullLayers = cfg.NumHiddenLayers / cfg.SlidingWindowPattern
+		if fullLayers < 1 {
+			fullLayers = 1
+		}
+		swaLayers = cfg.NumHiddenLayers - fullLayers
+	}
+
 	arch := "dense"
 	if cfg.KVLoRARank > 0 && experts > 0 {
 		arch = "mla_moe"
 	} else if experts > 1 {
 		arch = "moe"
-	} else if cfg.SlidingWindow > 0 {
+	} else if slidingActive {
 		arch = "hybrid_ssm"
 	}
 
@@ -107,14 +120,9 @@ func importHFBytes(id, path string, b []byte) (*ModelSpec, error) {
 		activeB = totalB
 	}
 
-	fullLayers := cfg.NumHiddenLayers
-	swaLayers := 0
-	if cfg.SlidingWindow > 0 && cfg.SlidingWindowPattern > 1 {
-		fullLayers = cfg.NumHiddenLayers / cfg.SlidingWindowPattern
-		if fullLayers < 1 {
-			fullLayers = 1
-		}
-		swaLayers = cfg.NumHiddenLayers - fullLayers
+	moeLayers := 0
+	if experts > 1 {
+		moeLayers = cfg.NumHiddenLayers
 	}
 
 	caps := []string{"chat"}
@@ -146,7 +154,7 @@ func importHFBytes(id, path string, b []byte) (*ModelSpec, error) {
 		MLARopeDim:            cfg.QKRopeHeadDim,
 		NumExperts:            experts,
 		TopKExperts:           topK,
-		MoELayers:             cfg.NumHiddenLayers,
+		MoELayers:             moeLayers,
 		MaxPositionEmbeddings: maxCtx,
 		Capabilities:          caps,
 		LicenseSPDX:           "UNKNOWN",

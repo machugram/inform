@@ -119,7 +119,7 @@ Related: [docs/architecture.md](docs/architecture.md) · [docs/provisioning-edge
 | Offline catalog | Hardware + model architecture cards, no HF at plan time | **Shipped** |
 | `catalog import-hf` & `--catalog-models` | Offline `config.json` (incl. MoE/shared experts/tied embeddings) → model overlay | **Shipped** |
 | Catalog freshness SLOs | Separate versioned catalog repo; stale-card CI | **Planned (v0.2)** |
-| `inform calibrate` + `--calibration` | Bounded NNLS `FitByProfile` (`chip\|engine\|arch`) -> closed-loop plan override | **Shipped** |
+| `inform calibrate` + auto-load | Bounded NNLS `FitByProfile` (`chip\|engine\|arch`) with `--save` to `~/.config/inform/calib.json`; auto-loaded by `local`/`run`/`ui`/`tui` (opt out via `--no-calibration` or UI **Clear**); `plan`/`verify` stay explicit | **Shipped** |
 | Closed-loop runners | Automated execution wrappers for `vllm bench` / `guidellm` / `genai-perf` | **Planned (v0.3)** |
 | Track 1 empirical evals | OOM FNR, peak mem & decode MAPE; `evals/adapters` for inform + llmfit | **Adapters shipped; hardware gates nightly** |
 | ICAP multi-tool scorecard | `scorer.py` with repeated `--submission` → markdown table | **Shipped** |

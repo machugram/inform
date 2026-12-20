@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/machugram/inform/pkg/calibrate"
 	"github.com/machugram/inform/pkg/catalog"
 	"github.com/machugram/inform/pkg/emit"
 	"github.com/machugram/inform/pkg/fleet"
@@ -49,6 +50,7 @@ func Run(opts Options) (string, error) {
 		return "", err
 	}
 	cat := catalog.Default()
+	calib, _, _ := calibrate.LoadDefaultProfiles()
 
 	ctxIdx := 1 // 16384
 	if opts.Ctx > 0 {
@@ -77,14 +79,14 @@ func Run(opts Options) (string, error) {
 				SelectionPolicy: "per_model_compare",
 				Traffic:         workload.TrafficConfig{Concurrency: 1},
 				Tokens: workload.TokenConfig{
-					InputP50: 4096, InputP95: (ctxLen * 3) / 4,
+					InputP50: min(4096, (ctxLen*3)/4), InputP95: (ctxLen * 3) / 4,
 					OutputP50: 512, OutputP95: 1024, MaxContextLen: ctxLen,
 				},
 				SLO:    workload.SLOConfig{ITLP95Ms: 80},
 				Models: models,
 			}},
 		}
-		res, err := solver.Solve(solver.SolveRequest{Fleet: fl, Workload: wl, Catalog: cat, Now: time.Now().UTC()})
+		res, err := solver.Solve(solver.SolveRequest{Fleet: fl, Workload: wl, Catalog: cat, Calibration: calib, Now: time.Now().UTC()})
 		if err != nil {
 			return nil, nil, err
 		}

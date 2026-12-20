@@ -131,8 +131,15 @@
           </div>
 
           <div class="adv-footer">
-            <span id="cal-note" class="muted">Estimates are uncalibrated (±18%) until benchmarked on your machine.</span>
-            <button type="button" id="btn-probe" class="ghost tiny">Re-scan hardware</button>
+            <span id="cal-note" class="muted">Estimates are uncalibrated (±18%) until you load a local calibration file.</span>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <label class="ghost tiny file-btn">
+                Load calib.json
+                <input type="file" id="calib-file" accept=".json,application/json" hidden />
+              </label>
+              <button type="button" id="btn-calib-clear" class="link-btn" hidden>Clear</button>
+              <button type="button" id="btn-probe" class="ghost tiny">Re-scan hardware</button>
+            </div>
           </div>
         </div>
       </details>

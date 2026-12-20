@@ -4,9 +4,11 @@ package calibrate
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -181,4 +183,37 @@ func LoadProfiles(path string) (map[string]solver.CalibMultipliers, error) {
 		return nil, fmt.Errorf("calibration file %s contains no profiles", path)
 	}
 	return m, nil
+}
+
+// DefaultProfilePath returns the user-level local calibration profile path:
+// $XDG_CONFIG_HOME/inform/calib.json if set, otherwise ~/.config/inform/calib.json.
+func DefaultProfilePath() string {
+	if xdg := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); xdg != "" {
+		return filepath.Join(xdg, "inform", "calib.json")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return ""
+	}
+	return filepath.Join(home, ".config", "inform", "calib.json")
+}
+
+// LoadDefaultProfiles loads the saved local calibration profile if it exists.
+// Returns (nil, "", nil) when no default file is present.
+func LoadDefaultProfiles() (map[string]solver.CalibMultipliers, string, error) {
+	path := DefaultProfilePath()
+	if path == "" {
+		return nil, "", nil
+	}
+	if _, err := os.Stat(path); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, "", nil
+		}
+		return nil, path, fmt.Errorf("stat default calibration %s: %w", path, err)
+	}
+	profs, err := LoadProfiles(path)
+	if err != nil {
+		return nil, path, err
+	}
+	return profs, path, nil
 }

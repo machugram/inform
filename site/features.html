@@ -39,6 +39,7 @@
       <nav>
         <a href="index.html#product">Product</a>
         <a href="features.html">Features</a>
+        <a href="use-cases.html">Use cases</a>
         <a href="index.html#compare">Compare</a>
         <a href="index.html#install">Install</a>
         <a href="https://github.com/machugram/inform">GitHub</a>
@@ -80,6 +81,10 @@
           <h3>Size any open-weight model</h3>
           <p>Use the <strong>Any model</strong> tab with presets (like Amazon Ergo 1.1T or DeepSeek 671B), enter params manually, or drop any Hugging Face <code>config.json</code> client-side.</p>
         </div>
+        <div class="feat-card">
+          <h3>Local calibration (<code>--save</code> &amp; auto-load)</h3>
+          <p>Fit estimates to real local benchmarks with <code>inform calibrate fit --save</code>. Local commands (<code>local</code>, <code>run</code>, <code>ui</code>, <code>tui</code>) auto-load <code>~/.config/inform/calib.json</code> and tighten the <code>±18%</code> default band; <code>plan</code> and <code>verify</code> stay explicit for reproducible lockfiles.</p>
+        </div>
       </div>
     </section>
 
@@ -110,7 +115,7 @@
       <h2>CLI quick reference</h2>
       <div class="cli-list">
         <div class="cli-row"><code>inform ui</code><span>Open the local loopback web console</span></div>
-        <div class="cli-row"><code>inform local [--ctx N] [--sort tok_s|mem]</code><span>Probe hardware and rank fitting models</span></div>
+        <div class="cli-row"><code>inform local [--ctx N] [--sort tok_s|mem] [--no-calibration]</code><span>Probe hardware and rank fitting models (auto-loads saved calibration)</span></div>
         <div class="cli-row"><code>inform run --model ID --cache-dir PATH</code><span>Confirm, launch runtime, and wait for 1-token Ready notice</span></div>
         <div class="cli-row"><code>inform models list|rm [--cache-dir PATH]</code><span>Inspect disk usage and delete cached models offline</span></div>
         <div class="cli-row"><code>inform init</code><span>Scaffold <code>inform.yaml</code>, <code>fleet.yaml</code>, and <code>workload.yaml</code></span></div>
@@ -120,7 +125,7 @@
         <div class="cli-row"><code>inform doctor</code><span>Check hardware probe, catalog, and installed runtimes</span></div>
         <div class="cli-row"><code>inform version [--check]</code><span>Show version offline (or opt-in GitHub release check)</span></div>
         <div class="cli-row"><code>inform catalog import-hf --id ID --config F</code><span>Import any HF-style <code>config.json</code> offline</span></div>
-        <div class="cli-row"><code>inform calibrate fit --bench telemetry.json</code><span>Fit analytical estimates to measured runs</span></div>
+        <div class="cli-row"><code>inform calibrate fit --bench bench.json [--save]</code><span>Fit analytical estimates to measured runs (saves to <code>~/.config/inform/calib.json</code>)</span></div>
       </div>
     </section>
 
@@ -139,6 +144,7 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="features.html">Features</a>
+        <a href="use-cases.html">Use cases</a>
         <a href="https://github.com/machugram/inform">GitHub</a>
         <a href="https://github.com/machugram/inform/blob/main/TERMS.md">Terms</a>
         <a href="https://github.com/machugram/inform/blob/main/SECURITY.md">Security</a>

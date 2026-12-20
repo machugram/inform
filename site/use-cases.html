@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="How developers, platform teams, and regulated organizations use inform to size, calibrate, and govern AI inference before downloading weights or provisioning GPUs." />
+  <meta property="og:title" content="Use cases — inform" />
+  <meta property="og:description" content="From running local coding models on an 18 GB MacBook Pro to sizing disaggregated multi-node GPU clusters with strict CI gates." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.com/machugram/inform" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Use cases — inform</title>
+  <meta name="theme-color" content="#2c2826" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("inform-theme");
+        var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) {
+          document.documentElement.classList.add("dark");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = "#eae8e6";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="topbar">
+    <a class="announce" href="https://github.com/machugram/inform/releases">
+      <span>v0.1.0 · Apache-2.0 · zero egress by default</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <header class="site-header">
+      <a class="brand" href="index.html">inform</a>
+      <nav>
+        <a href="index.html#product">Product</a>
+        <a href="features.html">Features</a>
+        <a href="use-cases.html">Use cases</a>
+        <a href="index.html#compare">Compare</a>
+        <a href="index.html#install">Install</a>
+        <a href="https://github.com/machugram/inform">GitHub</a>
+      </nav>
+      <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Switch color theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm0-16h-1.2v2.4H12V2zm0 17.6h-1.2V22H12v-2.4zM4.2 11.4H2v1.2h2.2v-1.2zm17.8 0h-2.2v1.2H22v-1.2zM6.1 5.3 4.4 3.6l-.8.8 1.7 1.7.8-.8zm13.3 13.3-1.7-1.7-.8.8 1.7 1.7.8-.8zM6.1 18.7l-.8-.8-1.7 1.7.8.8 1.7-1.7zm12.5-12.6-.8-.8-1.7 1.7.8.8 1.7-1.7z"/>
+        </svg>
+      </button>
+    </header>
+  </div>
+
+  <main id="main">
+    <section class="hero">
+      <h1>See what works.<br />Before you waste time or money.</h1>
+      <p>Whether you're trying AI on your laptop for the first time or planning servers for a company, inform gives you clear answers before you download giant files or buy hardware.</p>
+    </section>
+
+    <section class="feature">
+      <h2>For everyday builders</h2>
+      <p>Stop guessing which model fits, running out of storage, or fighting confusing setup commands.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <h3>Find the best model for your computer</h3>
+          <p>Open inform and it checks your memory automatically. It recommends models that run smoothly without slowing down your laptop — and gives you one command to copy and run.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Save space on your main drive</h3>
+          <p>Store big AI models on an external SSD instead of filling up your laptop. inform launches them straight from the drive and tells you the moment they're ready to answer.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Clean up old downloads</h3>
+          <p>See every model sitting on your computer or external drive, check how much space each one takes, and delete the ones you no longer need in two clicks.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Check how accurate the speed estimates are</h3>
+          <p>Every speed number shows its uncertainty up front. After running one quick local test on your own machine, inform tightens its predictions to match your real hardware.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <h2>Before buying new hardware</h2>
+      <p>Find out if a new computer or server can actually handle the model you want — before spending a dollar.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <h3>Test-fit huge models without downloading them</h3>
+          <p>Curious what it takes to run a brand-new open-weight model? Just drop in its tiny config file (a few kilobytes) and inform tells you how much memory you'd need.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Compare apps on your own machine</h3>
+          <p>Not sure whether to run a model with one tool or another? inform helps you compare speed and memory side by side so you aren't relying on marketing charts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <h2>For teams running AI in production</h2>
+      <p>Plan capacity before launch day so apps stay fast under real traffic and stay within budget.</p>
+      <div class="feat-grid">
+        <div class="feat-card">
+          <h3>Keep responses fast when lots of people ask at once</h3>
+          <p>A model that feels snappy for one person can slow to a crawl with fifty users. inform helps you estimate how many machines you need so waiting times stay predictable.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Stop paying for servers you don't need</h3>
+          <p>See when smarter routing saves money by reusing repeated prompt text — and when splitting heavy reading work from writing work keeps things faster with fewer machines.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Spot hidden bottlenecks early</h3>
+          <p>Adding more chips doesn't always make things faster if the connection between them is slow. inform flags those traps up front instead of after deployment.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Review changes safely before shipping</h3>
+          <p>Save your entire plan as a single reviewable file, double-check license and budget rules automatically, and spot exact differences whenever a model or workload changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature install">
+      <h2>Start simple. Go deeper when you need to.</h2>
+      <p>Begin on your laptop with zero setup. The full technical details are ready whenever you want to dig in.</p>
+      <pre class="install-pre"><span class="prompt">$</span> curl -fsSL https://raw.githubusercontent.com/machugram/inform/main/install.sh | sh
+<span class="prompt">$</span> inform ui        <span class="dim"># open the local web app</span>
+<span class="prompt">$</span> inform local     <span class="dim"># check what fits in your terminal</span></pre>
+      <div class="actions">
+        <a class="btn" href="features.html">See technical features</a>
+        <a class="quiet-link" href="https://github.com/machugram/inform">View on GitHub</a>
+      </div>
+      <p class="note">macOS and Linux · Apache-2.0 · Speed and memory numbers are estimates.</p>
+    </section>
+
+    <section class="close">
+      <h2>Check it. Run it. Plan it.</h2>
+      <p>From your laptop to a full server fleet — all in plain sight.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <strong>inform</strong>
+        <p>Plan, run, and manage local AI models — completely offline.</p>
+      </div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="use-cases.html">Use cases</a>
+        <a href="https://github.com/machugram/inform">GitHub</a>
+        <a href="https://github.com/machugram/inform/blob/main/TERMS.md">Terms</a>
+        <a href="https://github.com/machugram/inform/blob/main/SECURITY.md">Security</a>
+      </nav>
+      <p class="base"><span>© 2026 inform contributors</span><span>v0.1.0</span></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

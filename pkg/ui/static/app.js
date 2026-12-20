@@ -21,6 +21,9 @@
   let selectedIds = new Set();
   let downloadedIds = new Set();
   let currentFleet = null;
+  let loadedCalibration = null;
+  let disableDefaultCalibration = false;
+  let lastCalibrationSource = "";
 
   // Theme toggle
   $("btn-theme").addEventListener("click", () => {
@@ -67,6 +70,30 @@
   filterSort.addEventListener("change", () => size());
   $("cache-dir").addEventListener("change", () => size());
   modelSearch.addEventListener("input", () => renderModelList());
+
+  $("calib-file").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Expected a calibration profile JSON object from inform calibrate fit");
+      }
+      loadedCalibration = parsed;
+      disableDefaultCalibration = false;
+      $("btn-calib-clear").hidden = false;
+      size();
+    } catch (err) {
+      showStatus(`Could not load calib.json: ${err.message || err}`, true);
+    }
+  });
+  $("btn-calib-clear").addEventListener("click", () => {
+    loadedCalibration = null;
+    disableDefaultCalibration = true;
+    $("calib-file").value = "";
+    $("btn-calib-clear").hidden = true;
+    size();
+  });
 
   function showStatus(msg, isErr) {
     status.hidden = !msg;
@@ -172,6 +199,19 @@
     $("hero-mem-label").textContent = hostGB > 0 ? `${used.toFixed(1)} of ${hostGB.toFixed(0)} GB` : `${used.toFixed(1)} GB`;
     $("hero-mem-fill").style.width = `${pct}%`;
     $("hero-cmd").textContent = r.command || "";
+    const pe = r.performance_estimate || {};
+    const calNote = $("cal-note");
+    if (calNote) {
+      if (pe.calibration_status === "calibrated") {
+        const src = lastCalibrationSource && lastCalibrationSource !== "uploaded" ? ` · ${lastCalibrationSource}` : "";
+        calNote.textContent = `Calibrated to your machine (±${Number(pe.confidence_band_pct || 0).toFixed(1)}% fitted band)${src}.`;
+        $("btn-calib-clear").hidden = false;
+      } else if (loadedCalibration || lastCalibrationSource) {
+        calNote.textContent = `Calibration loaded, no matching profile for ${r.placement.engine} — showing uncalibrated (±18%).`;
+      } else {
+        calNote.textContent = "Estimates are uncalibrated (±18%) until you load a local calibration file.";
+      }
+    }
   }
 
   function renderView() {
@@ -258,10 +298,29 @@
     }
   }
 
+  const engineLabels = {
+    mlx: "mlx",
+    llamacpp: "llama.cpp",
+    ollama: "ollama",
+    vllm: "vLLM",
+    sglang: "SGLang",
+    trtllm: "TensorRT-LLM",
+  };
+
+  function populateEngines(engines) {
+    if (!Array.isArray(engines) || !engines.length) return;
+    const prev = filterEngine.value;
+    filterEngine.innerHTML = `<option value="">Any engine</option>` + engines
+      .map((e) => `<option value="${esc(e)}">${esc(engineLabels[e] || e)}</option>`)
+      .join("");
+    if (prev && engines.includes(prev)) filterEngine.value = prev;
+  }
+
   async function loadProbe() {
     const data = await api("/api/probe");
     currentFleet = data.fleet;
     hwPill.textContent = hwLabel(data.fleet);
+    populateEngines(data.engines);
     $("bind").textContent = data.bind || "127.0.0.1";
     if (data.version) $("version").textContent = `v${data.version}`;
   }
@@ -283,9 +342,12 @@
           engine: filterEngine.value,
           sort: filterSort.value,
           cache_dir: $("cache-dir").value.trim(),
+          ...(loadedCalibration ? { calibration: loadedCalibration } : {}),
+          ...(disableDefaultCalibration ? { no_calibration: true } : {}),
         }),
       });
       allRecs = data.recommendations || [];
+      lastCalibrationSource = data.calibration_source || "";
       renderView();
       renderPruned((data.policy_evaluation && data.policy_evaluation.candidate_audit && data.policy_evaluation.candidate_audit.pruned) || []);
     } catch (e) {

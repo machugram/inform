@@ -41,6 +41,7 @@
       <nav>
         <a href="#product">Product</a>
         <a href="features.html">Features</a>
+        <a href="use-cases.html">Use cases</a>
         <a href="#compare">Compare</a>
         <a href="#install">Install</a>
         <a href="https://github.com/machugram/inform">GitHub</a>
@@ -149,6 +150,21 @@
       </div>
     </section>
 
+    <section class="feature" id="accuracy">
+      <h2>Estimates you can check against reality.</h2>
+      <p>Every speed number shows its uncertainty up front — uncalibrated (±18%) by default, or tightened to your own machine with one local benchmark run. Zero tracking, zero uploads.</p>
+      <div class="frame" aria-hidden="true">
+        <div class="panel cliff-panel">
+          <h3>Real check: Qwen2.5-3B (4-bit) on Apple M3 Pro (18 GB)</h3>
+          <ul class="cliffs">
+            <li><span>Before calibration</span><b>~58 tok/s</b><em>±18.0% default band</em></li>
+            <li><span>Measured (MLX, 4k ctx)</span><b>60.7 tok/s</b><em>16.5 ms/tok</em></li>
+            <li><span>After calibration</span><b>~62 tok/s</b><em>±10.9% fitted band</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="feature" id="emit">
       <h2>Run it straight from an external drive.</h2>
       <p>Low on internal storage? Point inform at any drive or folder. It launches the right runtime for your model and tells you the moment it's actually ready to answer.</p>
@@ -201,9 +217,13 @@
             <tr><td>Web UI + Terminal UI</td><td class="us">Both</td><td>TUI</td><td>—</td><td>—</td></tr>
             <tr><td>Gives you the run command</td><td class="us">Yes</td><td>—</td><td>—</td><td>Configs</td></tr>
             <tr><td>External drive &amp; disk cleanup</td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Size any model from <code>config.json</code></td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Local calibration &amp; uncertainty bands</td><td class="us">Yes</td><td>—</td><td>Traces</td><td>Profiles</td></tr>
+            <tr><td>Prefill, decode &amp; KV cache sizing</td><td class="us">Yes</td><td>Basic</td><td>Yes</td><td>Yes</td></tr>
             <tr><td>Scales to GPU clusters</td><td class="us">Yes</td><td>—</td><td>Yes</td><td>NVIDIA</td></tr>
-            <tr><td>Cost &amp; policy checks</td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><td>Offline by default</td><td class="us">Yes</td><td>Local DB</td><td>Traces</td><td>Cloud lean</td></tr>
+            <tr><td>Cost, policy &amp; CI checks</td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Reviewable lockfile &amp; diff</td><td class="us">Yes</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>Offline by default</td><td class="us">Yes</td><td>Local DB</td><td>Local</td><td>Local</td></tr>
           </tbody>
         </table>
       </div>
@@ -236,6 +256,7 @@
       </div>
       <nav>
         <a href="features.html">Features</a>
+        <a href="use-cases.html">Use cases</a>
         <a href="https://github.com/machugram/inform">GitHub</a>
         <a href="https://github.com/machugram/inform/blob/main/TERMS.md">Terms</a>
         <a href="https://github.com/machugram/inform/blob/main/SECURITY.md">Security</a>

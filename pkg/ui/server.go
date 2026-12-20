@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/machugram/inform/pkg/calibrate"
 	"github.com/machugram/inform/pkg/catalog"
 	"github.com/machugram/inform/pkg/emit"
 	"github.com/machugram/inform/pkg/fleet"
@@ -140,9 +141,31 @@ func (s *Server) handleProbe(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, map[string]any{
 		"fleet":   fl,
+		"engines": s.supportedEngines(fl),
 		"version": s.opts.Version,
 		"bind":    s.opts.Addr,
 	})
+}
+
+func (s *Server) supportedEngines(fl *fleet.Fleet) []string {
+	var engines []string
+	if fl == nil || len(fl.Pools) == 0 || fl.Pools[0].GPU == nil {
+		return []string{"llamacpp", "ollama"}
+	}
+	pool := fl.Pools[0]
+	accel, err := pool.ResolveAcceleratorSpecs(s.cat)
+	if err != nil {
+		return []string{"llamacpp", "ollama"}
+	}
+	isUnified := accel.MemoryArchitecture == "unified"
+	for _, eng := range s.cat.Engines {
+		if isUnified && eng.SupportsUnified {
+			engines = append(engines, eng.Engine)
+		} else if !isUnified && eng.SupportsDiscrete {
+			engines = append(engines, eng.Engine)
+		}
+	}
+	return engines
 }
 
 func (s *Server) handleCatalog(w http.ResponseWriter, r *http.Request) {
@@ -170,13 +193,15 @@ func (s *Server) handleCatalog(w http.ResponseWriter, r *http.Request) {
 }
 
 type localReq struct {
-	Models   []string `json:"models"`
-	Ctx      int      `json:"ctx"`
-	Limit    int      `json:"limit"`
-	Engine   string   `json:"engine"`
-	Quant    string   `json:"quant"`
-	Sort     string   `json:"sort"`
-	CacheDir string   `json:"cache_dir"`
+	Models        []string                           `json:"models"`
+	Ctx           int                                `json:"ctx"`
+	Limit         int                                `json:"limit"`
+	Engine        string                             `json:"engine"`
+	Quant         string                             `json:"quant"`
+	Sort          string                             `json:"sort"`
+	CacheDir      string                             `json:"cache_dir"`
+	Calibration   map[string]solver.CalibMultipliers `json:"calibration"`
+	NoCalibration bool                               `json:"no_calibration"`
 }
 
 func (s *Server) handleLocal(w http.ResponseWriter, r *http.Request) {
@@ -219,7 +244,7 @@ func (s *Server) handleLocal(w http.ResponseWriter, r *http.Request) {
 			SelectionPolicy: "per_model_compare",
 			Traffic:         workload.TrafficConfig{Concurrency: 1},
 			Tokens: workload.TokenConfig{
-				InputP50: 4096, InputP95: (req.Ctx * 3) / 4,
+				InputP50: min(4096, (req.Ctx*3)/4), InputP95: (req.Ctx * 3) / 4,
 				OutputP50: 512, OutputP95: 1024, MaxContextLen: req.Ctx,
 			},
 			SLO:    workload.SLOConfig{ITLP95Ms: 80},
@@ -227,9 +252,20 @@ func (s *Server) handleLocal(w http.ResponseWriter, r *http.Request) {
 		}},
 	}
 
+	calib := req.Calibration
+	calibSource := ""
+	if len(calib) > 0 {
+		calibSource = "uploaded"
+	} else if !req.NoCalibration {
+		if defProfs, defPath, err := calibrate.LoadDefaultProfiles(); err == nil && len(defProfs) > 0 {
+			calib = defProfs
+			calibSource = defPath
+		}
+	}
+
 	t0 := time.Now()
 	res, err := solver.Solve(solver.SolveRequest{
-		Fleet: fl, Workload: wl, Catalog: s.cat, Now: time.Now().UTC(),
+		Fleet: fl, Workload: wl, Catalog: s.cat, Calibration: calib, Now: time.Now().UTC(),
 	})
 	if err != nil {
 		writeErr(w, 500, err)
@@ -281,11 +317,12 @@ func (s *Server) handleLocal(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, map[string]any{
-		"elapsed_ms":        elapsed,
-		"fleet":             fl,
-		"recommendations":   out,
-		"policy_evaluation": res.PolicyEvaluation,
-		"ctx":               req.Ctx,
+		"elapsed_ms":         elapsed,
+		"fleet":              fl,
+		"recommendations":    out,
+		"policy_evaluation":  res.PolicyEvaluation,
+		"ctx":                req.Ctx,
+		"calibration_source": calibSource,
 	})
 }
 
